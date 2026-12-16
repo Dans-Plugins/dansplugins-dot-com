@@ -122,6 +122,22 @@ describe('faction leaderboard page', () => {
         expect(within(row).queryByRole('link', {name: /Discord/})).toBeNull();
     });
 
+    it('draws no link for a stored javascript:, data: or other non-http(s) Discord value', async () => {
+        fetchMock.mockResolvedValue(page([
+            faction('Alpha', 40, {discordLink: "javascript:alert(document.domain)"}),
+            faction('Bravo', 30, {discordLink: 'data:text/html,x'}),
+            faction('Charlie', 20, {discordLink: 'https://discord.gg/ok'}),
+        ]));
+        render(<LeaderboardPage/>);
+        await screen.findByText('Alpha');
+
+        const rows = bodyRows();
+        expect(within(rows[0]).queryByRole('link', {name: /Discord/})).toBeNull();
+        expect(within(rows[1]).queryByRole('link', {name: /Discord/})).toBeNull();
+        expect(within(rows[2]).getByRole('link', {name: /Discord/}).getAttribute('href')).toBe('https://discord.gg/ok');
+        expect(document.body.innerHTML).not.toContain('javascript:');
+    });
+
     it('links a published Discord in a new tab', async () => {
         fetchMock.mockResolvedValue(page([faction('Alpha', 5, {discordLink: 'https://discord.gg/example'})]));
         render(<LeaderboardPage/>);

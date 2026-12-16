@@ -27,6 +27,7 @@ import {resolveLikedItems} from '../../utils/likedItems'
 import {fetchCatalogueInBrowser, type CataloguePlugin} from '../../services/pluginCatalogueService'
 import {badgeLabel} from '../../utils/badges'
 import {absoluteDateFrom} from '../../utils/relativeTime'
+import {safeHttpUrl} from '../../utils/safeUrl'
 
 const version = require('../../package.json').version
 
@@ -128,7 +129,7 @@ const PublicProfilePage: NextPage = () => {
                         <Card sx={{mb: 3}}>
                             <CardContent>
                                 <Box sx={{display: 'flex', alignItems: 'center', gap: 2, mb: profile.bio ? 2 : 0}}>
-                                    <Avatar src={profile.avatarUrl ?? undefined} sx={{width: 64, height: 64}}>
+                                    <Avatar src={safeHttpUrl(profile.avatarUrl) ?? undefined} sx={{width: 64, height: 64}}>
                                         {heading.charAt(0).toUpperCase()}
                                     </Avatar>
                                     <Box>

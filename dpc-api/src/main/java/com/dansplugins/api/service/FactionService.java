@@ -6,6 +6,7 @@ import com.dansplugins.api.dto.FactionResponse;
 import com.dansplugins.api.entity.Faction;
 import com.dansplugins.api.mapper.FactionMapper;
 import com.dansplugins.api.repository.FactionRepository;
+import com.dansplugins.api.util.SafeUrl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -101,17 +102,20 @@ public class FactionService {
                             .collect(Collectors.toMap(Faction::getName, Function.identity()));
 
                     return serverRequests.stream().map(req -> {
+                        // One bad link must not reject the batch (servers sync whole
+                        // snapshots): anything that is not an http(s) URL is stored empty.
+                        String discordLink = SafeUrl.httpOrNull(req.discordLink());
                         Faction faction = existing.get(req.name());
                         if (faction != null) {
                             faction.setMemberCount(req.memberCount());
                             faction.setDescription(req.description());
                             faction.setServerIp(req.serverIp());
-                            faction.setDiscordLink(req.discordLink());
+                            faction.setDiscordLink(discordLink);
                             faction.setActive(true);
                         } else {
                             faction = new Faction(
                                     req.name(), req.serverId(), req.memberCount(),
-                                    req.description(), req.serverIp(), req.discordLink()
+                                    req.description(), req.serverIp(), discordLink
                             );
                         }
                         faction.setLastSyncedAt(syncTimestamp);

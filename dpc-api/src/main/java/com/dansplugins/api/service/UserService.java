@@ -4,6 +4,7 @@ import com.dansplugins.api.entity.ApiKey;
 import com.dansplugins.api.entity.User;
 import com.dansplugins.api.repository.ApiKeyRepository;
 import com.dansplugins.api.repository.UserRepository;
+import com.dansplugins.api.util.SafeUrl;
 import com.dansplugins.api.util.HashUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,7 @@ public class UserService {
     @Transactional
     public User updateProfile(User user, String displayName, String avatarUrl, String bio) {
         user.setDisplayName(displayName);
-        user.setAvatarUrl(avatarUrl);
+        user.setAvatarUrl(SafeUrl.httpOrNull(avatarUrl)); // http(s) only, else empty
         user.setBio(bio);
         return userRepository.save(user);
     }
