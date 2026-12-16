@@ -357,4 +357,31 @@ class FactionServiceTest {
         assertThat(factionsCaptor.getValue().get(0).getName()).isEqualTo("Knights");
         assertThat(factionsCaptor.getValue().get(0).getDescription()).isEqualTo("fresh");
     }
+
+    @Test
+    void syncFactions_unsafeDiscordLinkIsStoredEmptyAndDoesNotRejectTheBatch() {
+        FactionRequest good = new FactionRequest("Knights", "server-1", 10, "d", null, "https://discord.gg/ok");
+        FactionRequest script = new FactionRequest("Bandits", "server-1", 3, "d", null, "javascript:alert(1)");
+        FactionRequest data = new FactionRequest("Monks", "server-1", 4, "d", null, "data:text/html,x");
+        FactionRequest blank = new FactionRequest("Nobles", "server-1", 5, "d", null, "  ");
+        Faction existing = new Faction("Monks", "server-1", 1, "old", null, "https://discord.gg/old");
+
+        when(factionRepository.findByServerIdAndNameIn(eq("server-1"), any()))
+                .thenReturn(List.of(existing));
+        when(factionRepository.saveAll(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        factionService.syncFactions(List.of(good, script, data, blank));
+
+        verify(factionRepository).saveAll(factionsCaptor.capture());
+        List<Faction> saved = factionsCaptor.getValue();
+        assertThat(saved).hasSize(4); // the whole batch was applied
+        assertThat(saved).extracting(Faction::getName).containsExactlyInAnyOrder("Knights", "Bandits", "Monks", "Nobles");
+        for (Faction f : saved) {
+            if (f.getName().equals("Knights")) {
+                assertThat(f.getDiscordLink()).isEqualTo("https://discord.gg/ok");
+            } else {
+                assertThat(f.getDiscordLink()).as(f.getName()).isNull();
+            }
+        }
+    }
 }

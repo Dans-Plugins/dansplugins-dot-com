@@ -10,6 +10,7 @@ import {getNewsPosts, NewsPost, NewsSource} from '../utils/newsStorage';
 // the server and client (no hydration mismatch). Shared with the release dates on
 // resource pages so the site prints a date one way.
 import {absoluteDateFrom} from '../utils/relativeTime';
+import {safeHttpUrl} from '../utils/safeUrl';
 
 // Import styles
 import {pageStyle, sectionHeaderStyle, containerPaddingStyle} from '../styles/styles';
@@ -52,9 +53,9 @@ const NewsCard: React.FC<{ post: NewsPost }> = ({post}) => {
                 {absoluteDateFrom(post.date)}{post.author ? ` · ${post.author}` : ''}
             </Typography>
             <Typography variant="body1">{post.body}</Typography>
-            {post.sourceUrl && (
+            {safeHttpUrl(post.sourceUrl) && (
                 <Typography variant="body2" sx={{mt: 1}}>
-                    <Link href={post.sourceUrl} target="_blank" rel="noopener noreferrer">View source</Link>
+                    <Link href={safeHttpUrl(post.sourceUrl) as string} target="_blank" rel="noopener noreferrer">View source</Link>
                 </Typography>
             )}
         </Paper>

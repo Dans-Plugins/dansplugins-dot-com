@@ -125,4 +125,16 @@ class UserServiceTest {
         assertThat(user.getBio()).isEqualTo("hi there");
         verify(userRepository).save(user);
     }
+
+    @Test
+    void updateProfile_storesOnlyHttpAvatarUrls() {
+        User user = new User("alice");
+        when(userRepository.save(user)).thenReturn(user);
+
+        userService.updateProfile(user, "A", "javascript:alert(1)", "b");
+        assertThat(user.getAvatarUrl()).isNull();
+
+        userService.updateProfile(user, "A", "data:image/svg+xml,<svg/>", "b");
+        assertThat(user.getAvatarUrl()).isNull();
+    }
 }

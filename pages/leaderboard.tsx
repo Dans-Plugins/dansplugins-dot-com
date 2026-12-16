@@ -33,6 +33,7 @@ import BottomBar from '../components/BottomBar'
 import {pageStyle, sectionHeaderStyle, containerPaddingStyle} from '../styles/styles'
 import {relativeTimeFrom} from '../utils/relativeTime'
 import {getApiBaseUrl} from '../utils/apiBase'
+import {safeHttpUrl} from '../utils/safeUrl'
 
 const version = require('../package.json').version
 
@@ -238,11 +239,11 @@ const LeaderboardPage: NextPage = () => {
                                                             />
                                                         </Tooltip>
                                                     )}
-                                                    {faction.discordLink && (
+                                                    {safeHttpUrl(faction.discordLink) && (
                                                         <Button
                                                             size="small"
                                                             startIcon={<ChatBubbleOutlineIcon/>}
-                                                            href={faction.discordLink}
+                                                            href={safeHttpUrl(faction.discordLink) as string}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                         >
