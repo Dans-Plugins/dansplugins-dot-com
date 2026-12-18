@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.19.1] – 2026-12-17
+
 ### Fixed
 
 - Faction Discord links, profile pictures and news source links accept only absolute `http://` and `https://` addresses. The API stores any other value as empty (`SafeUrl`), so a faction sync still succeeds, and the site leaves out a stored link it can't use (`utils/safeUrl.ts`).
