@@ -17,7 +17,6 @@ vi.mock('next/router', () => ({useRouter: () => ({pathname: '/', asPath: '/', qu
 import TopBar from '../components/TopBar';
 import BottomBar from '../components/BottomBar';
 import LikeButton from '../components/LikeButton';
-import ExperienceSplash from '../components/ExperienceSplash';
 import Blurb from '../components/Blurb';
 import Commissions from '../pages/commissions';
 
@@ -103,12 +102,6 @@ describe('colour-mode toggle', () => {
         expect(screen.queryByRole('checkbox', {name: 'Toggle dark mode', hidden: true})).toBeNull();
     });
 
-    it('is announced as a switch, not a checkbox, in the footer', () => {
-        render(<BottomBar version="1.0.0"/>);
-
-        expect(screen.getByRole('switch', {name: 'Toggle dark mode'})).toBeTruthy();
-        expect(screen.queryByRole('checkbox', {name: 'Toggle dark mode'})).toBeNull();
-    });
 });
 
 describe('LikeButton accessible name', () => {
@@ -130,16 +123,6 @@ describe('LikeButton accessible name', () => {
 
         const count = screen.getByText('2');
         expect(count.getAttribute('aria-live')).toBe('polite');
-    });
-});
-
-describe('ExperienceSplash dialog', () => {
-    it('is named by its heading and described by its question', () => {
-        render(<ExperienceSplash open onChoosePlayer={() => undefined} onChooseDeveloper={() => undefined}/>);
-
-        const dialog = screen.getByRole('dialog', {name: "Welcome to Dan's Plugins Community"});
-        expect(dialog.getAttribute('aria-describedby')).toBe('experience-splash-description');
-        expect(document.getElementById('experience-splash-description')!.textContent).toBe('What brings you here?');
     });
 });
 

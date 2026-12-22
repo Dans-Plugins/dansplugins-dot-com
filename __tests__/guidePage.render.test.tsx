@@ -45,22 +45,19 @@ describe('/guides/[id] page', () => {
         expect(screen.getByRole('heading', {level: 3, name: 'Usage'})).toBeTruthy();
     });
 
-    it('links back to /guides and on to the plugin page within the site, in the same tab', () => {
+    it('sits under its plugin in the breadcrumb trail, and links the plugin page again at its end', () => {
         renderPage('Run /mf help.');
 
-        const main = screen.getByRole('main');
-        const back = within(main).getByRole('link', {name: 'All guides'});
-        expect(back.getAttribute('href')).toBe('/guides');
-        expect(back.getAttribute('target')).toBeNull();
+        const trail = screen.getByRole('navigation', {name: 'Breadcrumb'});
+        expect(within(trail).getAllByRole('link', {hidden: true}).map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+            ["Dan's Plugins", '/'],
+            ['Medieval Factions', '/resources/medieval-factions']
+        ]);
+        expect(within(trail).getByText('Guide').getAttribute('aria-current')).toBe('page');
 
-        // Linked both above the guide and again at its end.
-        const pluginLinks = within(main).getAllByRole('link', {name: 'Medieval Factions plugin page'});
-        expect(pluginLinks).toHaveLength(2);
-        for (const link of pluginLinks) {
-            expect(link.getAttribute('href')).toBe('/resources/medieval-factions');
-            expect(link.getAttribute('target')).toBeNull();
-        }
-        expect(screen.getByTestId('guide-plugin-link')).toBe(pluginLinks[0]);
+        const pluginLink = within(screen.getByRole('main')).getByRole('link', {name: 'Medieval Factions plugin page'});
+        expect(pluginLink.getAttribute('href')).toBe('/resources/medieval-factions');
+        expect(pluginLink.getAttribute('target')).toBeNull();
     });
 
     it('renders the loaded guide markdown and no load-failure notice', () => {

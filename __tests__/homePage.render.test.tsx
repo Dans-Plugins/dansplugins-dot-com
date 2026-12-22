@@ -49,7 +49,7 @@ const PLUGIN = {
 };
 
 const renderHome = (plugins: unknown[]) => {
-    // The first-visit splash is a dialog with its own h2; mark the choice as
+    // The first-visit banner has its own h2; mark the choice as
     // made so the page's own outline is what is read.
     window.localStorage.setItem(EXPERIENCE_CHOSEN_KEY, 'true');
     const Page = Home as unknown as React.FC<Record<string, unknown>>;

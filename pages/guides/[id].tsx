@@ -1,6 +1,5 @@
 import {Alert, Box, Button, Container, Typography} from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ExtensionIcon from '@mui/icons-material/Extension';
 import type {GetServerSideProps, NextPage} from 'next';
@@ -11,6 +10,7 @@ import {siteBaseUrl} from '../../utils/seo';
 import {breadcrumbJsonLd, guideJsonLd} from '../../utils/structuredData';
 import SelfLoadingLikeButton from '../../components/SelfLoadingLikeButton';
 import BottomBar from '../../components/BottomBar';
+import Trail from '../../components/Trail';
 import GuideMarkdown from '../../components/GuideMarkdown';
 import {NextLinkComposed} from '../../components/NextLinkComposed';
 import {pageStyle, sectionHeaderStyle, containerPaddingStyle} from '../../styles/styles';
@@ -61,6 +61,11 @@ export const getServerSideProps: GetServerSideProps<GuidePageProps | Unavailable
     return {props: {id, title: plugin.title, githubLink: plugin.githubLink, html}};
 };
 
+const guideCrumbs = (id: string, title: string) => [
+    {name: title, path: resourcePath(id)},
+    {name: 'Guide', path: `/guides/${id}`}
+];
+
 const GuideDetails: React.FC<GuidePageProps> = ({id, title, githubLink, html}) => (
     <Box sx={(theme) => pageStyle(theme)}>
         <Seo
@@ -73,23 +78,16 @@ const GuideDetails: React.FC<GuidePageProps> = ({id, title, githubLink, html}) =
             jsonLd={[
                 guideJsonLd(siteBaseUrl(), {id, title}),
                 breadcrumbJsonLd(siteBaseUrl(), [
-                    {name: 'Guides', path: '/guides'},
-                    {name: `${title} Guide`, path: `/guides/${id}`}
+                    {name: 'Plugins', path: '/'},
+                    ...guideCrumbs(id, title)
                 ])
             ]}
         />
         <TopBar/>
         <Container component="main" id="main" maxWidth="md" sx={(theme) => containerPaddingStyle(theme)}>
             {/* The plugin page is where a reader goes next — to download, check
-                versions, or report a bug — so it is linked beside the way back. */}
-            <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2}}>
-                <Button component={NextLinkComposed} to="/guides" startIcon={<ArrowBackIcon/>}>
-                    All guides
-                </Button>
-                <Button component={NextLinkComposed} to={resourcePath(id)} startIcon={<ExtensionIcon/>} data-testid="guide-plugin-link">
-                    {title} plugin page
-                </Button>
-            </Box>
+                versions, or report a bug — so the guide sits under it. */}
+            <Trail crumbs={guideCrumbs(id, title)}/>
             <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap'}}>
                 <Typography variant="h3" component="h1" gutterBottom sx={(theme) => sectionHeaderStyle(theme)}>
                     {title} Guide
