@@ -1,5 +1,4 @@
 import {Avatar, Box, Button, Chip, Container, Divider, Link, Paper, Stack, Typography} from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import DnsIcon from '@mui/icons-material/Dns';
@@ -18,6 +17,7 @@ import Seo from '../../components/Seo';
 import {siteBaseUrl} from '../../utils/seo';
 import {breadcrumbJsonLd, pluginJsonLd} from '../../utils/structuredData';
 import BottomBar from '../../components/BottomBar';
+import Trail from '../../components/Trail';
 import SelfLoadingLikeButton from '../../components/SelfLoadingLikeButton';
 import PluginVersionList from '../../components/PluginVersionList';
 import ReleaseVerification from '../../components/ReleaseVerification';
@@ -299,9 +299,7 @@ const ResourceDetails: React.FC<ResourcePageProps> = ({
             />
             <TopBar/>
             <Container component="main" id="main" maxWidth="md" sx={(theme) => containerPaddingStyle(theme)}>
-                <Button component={NextLinkComposed} to="/" startIcon={<ArrowBackIcon/>} sx={{mb: 2}}>
-                    All plugins
-                </Button>
+                <Trail crumbs={[{name: title, path: resourcePath(slug)}]}/>
 
                 <Stack direction="row" alignItems="center" sx={{mb: 2, gap: {xs: 1.5, sm: 2}}}>
                     <Avatar

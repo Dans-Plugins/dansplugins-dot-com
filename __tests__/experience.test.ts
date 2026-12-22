@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hasChosenExperience } from '../utils/experience';
 
 describe('hasChosenExperience', () => {
-    it('is true once the visitor has dismissed or acted on the splash', () => {
+    it('is true once the visitor has dismissed or acted on the banner', () => {
         expect(hasChosenExperience('true')).toBe(true);
     });
 

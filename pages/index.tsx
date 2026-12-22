@@ -10,7 +10,7 @@ import {websiteJsonLd} from '../utils/structuredData'
 import Blurb from '../components/Blurb'
 import PluginIconGrid from '../components/PluginIconGrid'
 import CatalogueUnavailable from '../components/CatalogueUnavailable'
-import ExperienceSplash from '../components/ExperienceSplash'
+import ExperienceBanner from '../components/ExperienceBanner'
 import React from 'react';
 import BottomBar from '../components/BottomBar'
 import { recordVisit } from '../utils/visitCounter';
@@ -202,21 +202,21 @@ const Home: NextPage<HomeProps> = ({ visits, startDate, pluginsWithCounts }) => 
     // Starts closed on both server and first client render (no hydration
     // mismatch — same pattern TopBar uses for its signed-in state), then opens
     // after mount if this visitor hasn't made a choice yet.
-    const [showSplash, setShowSplash] = React.useState(false);
+    const [showBanner, setShowBanner] = React.useState(false);
 
     React.useEffect(() => {
         const stored = window.localStorage.getItem(EXPERIENCE_CHOSEN_KEY);
-        setShowSplash(!hasChosenExperience(stored));
+        setShowBanner(!hasChosenExperience(stored));
     }, []);
 
-    const dismissSplash = () => {
+    const dismissBanner = () => {
         window.localStorage.setItem(EXPERIENCE_CHOSEN_KEY, 'true');
-        setShowSplash(false);
+        setShowBanner(false);
     };
 
     const chooseDeveloper = () => {
         window.localStorage.setItem(EXPERIENCE_CHOSEN_KEY, 'true');
-        setShowSplash(false);
+        setShowBanner(false);
         router.push('/dev');
     };
 
@@ -224,13 +224,13 @@ const Home: NextPage<HomeProps> = ({ visits, startDate, pluginsWithCounts }) => 
         <Box sx={pageStyle}>
             <Seo jsonLd={websiteJsonLd(siteBaseUrl())}/>
             <TopBar/>
-            <ExperienceSplash open={showSplash} onChoosePlayer={dismissSplash} onChooseDeveloper={chooseDeveloper}/>
             <Container component="main" id="main" maxWidth="xl" sx={{py: 4}}>
                 {/* The page's title, for assistive technology and the heading
                     outline; the visible wordmark is in the Blurb below the grid. */}
                 <Typography variant="h2" component="h1" sx={visuallyHiddenStyle}>
                     Dan&apos;s Plugins Community
                 </Typography>
+                <ExperienceBanner open={showBanner} onChoosePlayer={dismissBanner} onChooseDeveloper={chooseDeveloper}/>
                 <PluginsSection initialPlugins={pluginsWithCounts} />
                 <SectionDivider/>
                 <Blurb/>

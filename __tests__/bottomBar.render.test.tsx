@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 //
 // Renders the site footer to pin its off-site links: the knowledge base, Dan's
-// Server Hosting, the backlink to the author's portfolio, and its browser-game arcade.
+// Server Hosting, and the row of sister sites.
 import {afterEach, describe, expect, it} from 'vitest';
-import {cleanup, render, screen} from '@testing-library/react';
+import {cleanup, render, screen, within} from '@testing-library/react';
 
 import BottomBar from '../components/BottomBar';
+import {FAMILY_LABEL, SITE_FAMILY} from '../utils/siteFamily';
 
 afterEach(cleanup);
 
@@ -22,22 +23,14 @@ describe('BottomBar links', () => {
         expect(dsh.getAttribute('target')).toBe('_blank');
     });
 
-    it('carries the same-tab backlink to danielstephenson.dev', () => {
+    it('links the rest of the site family in the same tab and marks this site', () => {
         render(<BottomBar version="1.0.0"/>);
-
-        const link = screen.getByRole('link', {name: 'danielstephenson.dev'});
-        expect(link.getAttribute('href')).toBe('https://danielstephenson.dev');
-        expect(link.getAttribute('target')).toBeNull();
-        expect(link.parentElement?.textContent).toBe(
-            'More by Daniel Stephenson → danielstephenson.dev · Play his games in your browser',
-        );
-    });
-
-    it('links the browser-game arcade on danielstephenson.dev/play in the same tab', () => {
-        render(<BottomBar version="1.0.0"/>);
-
-        const play = screen.getByRole('link', {name: 'Play his games in your browser'});
-        expect(play.getAttribute('href')).toBe('https://danielstephenson.dev/play');
-        expect(play.getAttribute('target')).toBeNull();
+        const family = screen.getByRole('navigation', {name: FAMILY_LABEL});
+        expect(within(family).getByText('Dan’s Plugins').closest('a')).toBeNull();
+        const links = within(family).getAllByRole('link');
+        expect(links).toHaveLength(SITE_FAMILY.length - 1);
+        for (const link of links) {
+            expect(link.getAttribute('target')).toBeNull();
+        }
     });
 });
