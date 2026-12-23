@@ -1,3 +1,5 @@
+import { createBackgroundCache, DECORATIVE_FIGURES } from './backgroundCache';
+
 /**
  * What a plugin's SpigotMC listing says about it, read through Spiget
  * (https://spiget.org), the public JSON mirror of SpigotMC's resource data:
@@ -41,15 +43,9 @@ export const MIN_REVIEWS_FOR_RATING = 3;
  */
 export const SPIGOT_TIMEOUT_MS = 3_000;
 
-/** How long a fetched list is served before Spiget is asked again. */
-export const SPIGOT_CACHE_TTL_MS = 10 * 60 * 1_000;
-
-type CacheEntry = { listing: SpigotListing | undefined; fetchedAt: number };
-
 // Module-level: one cache per server process. A listing changes with a
-// plugin release or a review, so a ten-minute-old one is fine, and during an
-// outage the last good listing keeps being shown instead of nothing.
-const cache = new Map<string, CacheEntry>();
+// plugin release or a review, so an old one is fine while a new one is fetched.
+const cache = createBackgroundCache<SpigotListing>(fetchListing, DECORATIVE_FIGURES);
 
 /** Test hook: forget every cached listing. */
 export function clearSpigotListingCache(): void {
@@ -71,30 +67,11 @@ export function spigotResourceId(spigotmcLink: string | undefined | null): strin
 }
 
 /**
- * Fetches a SpigotMC resource's listing.
+ * A SpigotMC resource's listing, or undefined when there is none.
  * @param resourceId The SpigotMC resource id
- * @returns The listing, or undefined if unavailable/error
  */
 export async function getSpigotListing(resourceId: string): Promise<SpigotListing | undefined> {
-    const cached = cache.get(resourceId);
-    if (cached && Date.now() - cached.fetchedAt < SPIGOT_CACHE_TTL_MS) {
-        return cached.listing;
-    }
-
-    const fresh = await fetchListing(resourceId);
-    if (fresh !== undefined) {
-        cache.set(resourceId, { listing: fresh, fetchedAt: Date.now() });
-        return fresh;
-    }
-
-    // Stale beats blank: keep showing the last good listing through an
-    // outage, and re-stamp it so the next render does not pay the timeout
-    // again until the TTL has passed.
-    if (cached) {
-        cache.set(resourceId, { listing: cached.listing, fetchedAt: Date.now() });
-        return cached.listing;
-    }
-    return undefined;
+    return (await cache.getMany([resourceId])).get(resourceId);
 }
 
 async function fetchListing(resourceId: string): Promise<SpigotListing | undefined> {
@@ -130,7 +107,7 @@ async function fetchListing(resourceId: string): Promise<SpigotListing | undefin
 }
 
 /**
- * Fetches listings for multiple resources with rate limiting
+ * Listings for multiple resources.
  * @param resourceIds SpigotMC resource ids
  * @param concurrentLimit Maximum number of concurrent requests (default: 5)
  * @returns Map of resource id to listing
@@ -139,22 +116,7 @@ export async function getSpigotListingsWithRateLimit(
     resourceIds: string[],
     concurrentLimit: number = 5
 ): Promise<Map<string, SpigotListing | undefined>> {
-    const results = new Map<string, SpigotListing | undefined>();
-
-    for (let i = 0; i < resourceIds.length; i += concurrentLimit) {
-        const batch = resourceIds.slice(i, i + concurrentLimit);
-        const batchResults = await Promise.all(
-            batch.map(async (id) => {
-                const listing = await getSpigotListing(id);
-                return { id, listing };
-            })
-        );
-        batchResults.forEach(({ id, listing }) => {
-            results.set(id, listing);
-        });
-    }
-
-    return results;
+    return cache.getMany(resourceIds, concurrentLimit);
 }
 
 /**

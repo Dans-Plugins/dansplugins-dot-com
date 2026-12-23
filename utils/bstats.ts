@@ -1,3 +1,5 @@
+import { createBackgroundCache, DECORATIVE_FIGURES } from './backgroundCache';
+
 /**
  * How long one bStats request may take before it is abandoned. bStats sits
  * behind Cloudflare; when its origin is down every request hangs for the
@@ -8,15 +10,9 @@
  */
 export const BSTATS_TIMEOUT_MS = 3_000;
 
-/** How long a fetched count is served before bStats is asked again. */
-export const BSTATS_CACHE_TTL_MS = 10 * 60 * 1_000;
-
-type CacheEntry = { count: number | undefined; fetchedAt: number };
-
 // Module-level: one cache per server process. Server counts change slowly
-// and are decorative, so a ten-minute-old figure is fine, and during an
-// outage the last good figure keeps being shown instead of nothing.
-const cache = new Map<string, CacheEntry>();
+// and are decorative, so an old figure is fine while a new one is fetched.
+const cache = createBackgroundCache<number>(fetchServerCount, DECORATIVE_FIGURES);
 
 /** Test hook: forget every cached count. */
 export function clearServerCountCache(): void {
@@ -24,30 +20,10 @@ export function clearServerCountCache(): void {
 }
 
 /**
- * Fetches the server count for a given bStatsId from the bStats API
- * @param bStatsId The bStats plugin ID
- * @returns The server count or undefined if unavailable/error
+ * The server count for a bStats plugin id, or undefined when there is none.
  */
 export async function getServerCount(bStatsId: string): Promise<number | undefined> {
-    const cached = cache.get(bStatsId);
-    if (cached && Date.now() - cached.fetchedAt < BSTATS_CACHE_TTL_MS) {
-        return cached.count;
-    }
-
-    const fresh = await fetchServerCount(bStatsId);
-    if (fresh !== undefined) {
-        cache.set(bStatsId, { count: fresh, fetchedAt: Date.now() });
-        return fresh;
-    }
-
-    // Stale beats blank: keep showing the last good figure through an outage.
-    // Re-stamp it so the next render does not pay the timeout again until the
-    // TTL has passed.
-    if (cached) {
-        cache.set(bStatsId, { count: cached.count, fetchedAt: Date.now() });
-        return cached.count;
-    }
-    return undefined;
+    return (await cache.getMany([bStatsId])).get(bStatsId);
 }
 
 async function fetchServerCount(bStatsId: string): Promise<number | undefined> {
@@ -88,7 +64,7 @@ async function fetchServerCount(bStatsId: string): Promise<number | undefined> {
 }
 
 /**
- * Fetches server counts for multiple plugins with rate limiting
+ * Server counts for multiple plugins.
  * @param bStatsIds Array of bStats plugin IDs
  * @param concurrentLimit Maximum number of concurrent requests (default: 5)
  * @returns Map of bStatsId to server count
@@ -97,22 +73,5 @@ export async function getServerCountsWithRateLimit(
     bStatsIds: string[],
     concurrentLimit: number = 5
 ): Promise<Map<string, number | undefined>> {
-    const results = new Map<string, number | undefined>();
-    
-    // Process requests in batches
-    for (let i = 0; i < bStatsIds.length; i += concurrentLimit) {
-        const batch = bStatsIds.slice(i, i + concurrentLimit);
-        const batchResults = await Promise.all(
-            batch.map(async (id) => {
-                const count = await getServerCount(id);
-                return { id, count };
-            })
-        );
-        
-        batchResults.forEach(({ id, count }) => {
-            results.set(id, count);
-        });
-    }
-    
-    return results;
+    return cache.getMany(bStatsIds, concurrentLimit);
 }

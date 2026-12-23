@@ -199,10 +199,11 @@ export const getServerSideProps = async ({req}: Pick<GetServerSidePropsContext, 
 
 const Home: NextPage<HomeProps> = ({ visits, startDate, pluginsWithCounts }) => {
     const router = useRouter();
-    // Starts closed on both server and first client render (no hydration
-    // mismatch — same pattern TopBar uses for its signed-in state), then opens
-    // after mount if this visitor hasn't made a choice yet.
-    const [showBanner, setShowBanner] = React.useState(false);
+    // Starts open on both server and first client render, so on a first visit
+    // the page is laid out with it from the start rather than pushed down when
+    // it arrives. For a visitor who has chosen, the script in _document hides
+    // it before the first paint and this effect then takes it out.
+    const [showBanner, setShowBanner] = React.useState(true);
 
     React.useEffect(() => {
         const stored = window.localStorage.getItem(EXPERIENCE_CHOSEN_KEY);
