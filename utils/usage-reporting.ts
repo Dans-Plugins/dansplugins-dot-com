@@ -1,6 +1,7 @@
 // The one trace client for this site, built from the server's environment.
-// One event is reported: `page-view`, from middleware.ts, once per HTML page
-// served, tagged with the path, the site version and this server's random
+// Two kinds of event are reported: `page-view`, from middleware.ts, once per
+// HTML page served, and one for each of the site's own named actions, from
+// pages/api/footfall.ts (utils/footfall-trace.ts). Each is tagged with the path, the site version and this server's random
 // installation ID (`install`), and nothing else. What a
 // page view records, and why it is reported server-side, is trace decision 0002:
 // https://github.com/Stephenson-Software/trace/blob/main/docs/decisions/0002-website-page-views.md
@@ -86,7 +87,7 @@ export function startupLine(env: UsageReportingEnv): string | null {
     const reason = disabledReason(env);
     if (reason === 'no key') return null;
     if (reason) return `Usage reporting is off (${reason}).`;
-    return `Usage reporting is on: ${PROGRAM_NAME} sends one page-view event per page served (the path, the`
+    return `Usage reporting is on: ${PROGRAM_NAME} sends one event per page served and per named action (the path, the`
         + ` site version and a random ID for this server, nothing about the visitor) to ${endpointOf(env)}. Turn it off with`
         + ` USAGE_REPORTING_ENABLED=false or TRACE_USAGE_REPORTING=off. Details: ${DETAILS_URL}`;
 }

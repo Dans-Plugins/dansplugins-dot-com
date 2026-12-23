@@ -20,6 +20,7 @@ export const SITEMAP_ROUTE = '/sitemap.xml';
 // navigation. The Dev Portal is linked for humans but renders nothing until its
 // client-side API calls resolve, so there is nothing there for a crawler to index.
 export const STATIC_SITEMAP_PATHS: readonly string[] = [
+    '/privacy',
     '/',
     '/about',
     '/guides',

@@ -41,6 +41,7 @@ import {badgeLabel} from '../utils/badges'
 import {getApiBaseUrl} from '../utils/apiBase'
 import {absoluteDateFrom} from '../utils/relativeTime'
 import {friendlyHttpError, NETWORK_ERROR_MESSAGE} from '../utils/friendlyError'
+import {recordAction} from '../footfall/client';
 
 const version = require('../package.json').version
 
@@ -308,6 +309,7 @@ const AccountPage: NextPage = () => {
             if (res.ok) {
                 const data = await res.json()
                 setNewApiKey(data.apiKey)
+                recordAction('create-api-key')
                 setServerName('')
                 if (token) fetchProfile(token)
             } else {

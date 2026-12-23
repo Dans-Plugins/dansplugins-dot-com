@@ -30,6 +30,7 @@ export const PAGE_ROUTES: readonly string[] = [
     '/guides',
     '/guides/[id]',
     '/leaderboard',
+    '/privacy',
     '/releases',
     '/news',
     '/resources/[slug]',
