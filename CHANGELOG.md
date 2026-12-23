@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The home page takes about half the server's work to build: the closed plugin panels are sent with their name and description, and the browser fills in their buttons and figures once the page is up.
+- The home page and plugin pages no longer wait for bStats and SpigotMC to refresh their figures: the last figures are shown while new ones are fetched behind the page.
+
 ### Removed
 
 - The footer's "Free Server Hosting" button. The row of sister sites below it already links Dan's Server Hosting.
+
+### Fixed
+
+- The home page no longer jumps on a first visit when the "What brings you here?" banner appears; it is part of the page from the start.
 
 ## [0.20.0] – 2026-12-22
 

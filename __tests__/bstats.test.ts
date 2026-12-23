@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    BSTATS_CACHE_TTL_MS,
     clearServerCountCache,
     getServerCount,
     getServerCountsWithRateLimit
 } from '../utils/bstats';
+import {DECORATIVE_FIGURES} from '../utils/backgroundCache';
 
 // Build a minimal fetch Response stub for the bStats charts endpoint.
 const stubFetch = (response: Partial<Response>) => {
@@ -102,7 +102,7 @@ describe('getServerCount timeout and cache', () => {
             stubFetch({ ok: true, json: async () => [[0, 7]] });
             expect(await getServerCount('42')).toBe(7);
 
-            vi.advanceTimersByTime(BSTATS_CACHE_TTL_MS + 1);
+            vi.advanceTimersByTime(DECORATIVE_FIGURES.ttlMs + 1);
             vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('timeout')));
             expect(await getServerCount('42')).toBe(7);
             expect(fetch).toHaveBeenCalledTimes(1);
@@ -116,14 +116,17 @@ describe('getServerCount timeout and cache', () => {
         }
     });
 
-    it('re-fetches once the TTL has passed and bStats is back', async () => {
+    it('serves the old count and re-fetches behind it once the TTL has passed', async () => {
         vi.useFakeTimers();
         try {
             stubFetch({ ok: true, json: async () => [[0, 7]] });
             expect(await getServerCount('42')).toBe(7);
-            vi.advanceTimersByTime(BSTATS_CACHE_TTL_MS + 1);
+            vi.advanceTimersByTime(DECORATIVE_FIGURES.ttlMs + 1);
             stubFetch({ ok: true, json: async () => [[0, 9]] });
+            expect(await getServerCount('42')).toBe(7);
+            await vi.advanceTimersByTimeAsync(0);
             expect(await getServerCount('42')).toBe(9);
+            expect(fetch).toHaveBeenCalledTimes(1);
         } finally {
             vi.useRealTimers();
         }

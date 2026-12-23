@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     MIN_REVIEWS_FOR_RATING,
-    SPIGOT_CACHE_TTL_MS,
     clearSpigotListingCache,
     formatTestedVersions,
     getSpigotListing,
@@ -10,6 +9,7 @@ import {
     spigotResourceId,
     spigotReviewsUrl
 } from '../utils/spigot';
+import {DECORATIVE_FIGURES} from '../utils/backgroundCache';
 
 // Build a minimal fetch Response stub for the Spiget resource endpoint.
 const stubFetch = (response: Partial<Response>) => {
@@ -102,7 +102,7 @@ describe('getSpigotListing', () => {
         try {
             stubFetch(resourceWith(['1.21']));
             expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
-            vi.advanceTimersByTime(SPIGOT_CACHE_TTL_MS + 1);
+            vi.advanceTimersByTime(DECORATIVE_FIGURES.ttlMs + 1);
             vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('timeout')));
             expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
             expect(fetch).toHaveBeenCalledTimes(1);

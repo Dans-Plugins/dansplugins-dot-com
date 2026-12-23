@@ -3,6 +3,7 @@ import {Box, Button, IconButton, Paper, Typography} from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import CodeIcon from '@mui/icons-material/Code';
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
+import {EXPERIENCE_BANNER_ID, EXPERIENCE_CHOSEN_ATTRIBUTE} from '../utils/experience';
 
 interface ExperienceBannerProps {
     open: boolean;
@@ -23,6 +24,7 @@ const ExperienceBanner: React.FC<ExperienceBannerProps> = ({open, onChoosePlayer
     return (
         <Paper
             component="section"
+            id={EXPERIENCE_BANNER_ID}
             variant="outlined"
             aria-labelledby="experience-banner-title"
             sx={{
@@ -38,6 +40,7 @@ const ExperienceBanner: React.FC<ExperienceBannerProps> = ({open, onChoosePlayer
                 pl: 2,
                 // Room for the close button in the corner.
                 pr: 7,
+                [`html[${EXPERIENCE_CHOSEN_ATTRIBUTE}] &`]: {display: 'none'},
             }}
         >
             <Typography id="experience-banner-title" variant="body1" component="h2" sx={{fontWeight: 600}}>

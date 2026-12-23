@@ -1,4 +1,5 @@
 import {Html, Head, Main, NextScript} from 'next/document';
+import {EXPERIENCE_NOSCRIPT_CSS, EXPERIENCE_SCRIPT} from '../utils/experience';
 
 // The brand fonts (Inter for body, Space Grotesk for headings) are not linked
 // here: next/font self-hosts them (styles/fonts.ts) and pages/_app.tsx applies
@@ -20,6 +21,8 @@ export default function Document() {
                     in dark mode (pages/_app.tsx, MuiAppBar). */}
                 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#4263eb"/>
                 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161b22"/>
+                <script dangerouslySetInnerHTML={{__html: EXPERIENCE_SCRIPT}}/>
+                <noscript><style>{EXPERIENCE_NOSCRIPT_CSS}</style></noscript>
             </Head>
             <body>
                 <Main/>

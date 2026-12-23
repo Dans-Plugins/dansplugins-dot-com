@@ -52,40 +52,66 @@ const PluginIcon: React.FC<{plugin: IconGridPlugin}> = ({plugin}) => (
     </Avatar>
 );
 
-const PluginIconGrid: React.FC<PluginIconGridProps> = ({plugins, likeCounts, likedSet, token, onTagClick, toolbar, empty}) => (
-    <TieredCatalogueGrid
-        items={plugins}
-        // Most established first; see utils/pluginTiers.
-        tiers={PLUGIN_TIERS}
-        tierOf={pluginTier}
-        heading="Plugins"
-        sectionId="plugins"
-        getHref={(plugin) => resourcePath(plugin.id)}
-        // A Like keeps its state (and its sign-in notice) between openings,
-        // and every tile stays described by its plugin's description.
-        keepPanelsMounted
-        renderIcon={(plugin) => <PluginIcon plugin={plugin}/>}
-        renderDetails={(plugin, {titleId, descriptionId, inSheet, close}) => (
-            <PluginDetails
-                {...plugin}
-                titleId={titleId}
-                descriptionId={descriptionId}
-                likeCount={likeCounts[plugin.id] || 0}
-                liked={likedSet.has(plugin.id)}
-                token={token}
-                trailer={inSheet ? null : trailerFor(plugin.id)}
-                // In the sheet, a tag filters the grid behind it, so get the
-                // sheet out of the way of the result first.
-                onTagClick={inSheet ? (tag) => {
-                    close();
-                    onTagClick(tag);
-                } : onTagClick}
-            />
-        )}
-        toolbar={toolbar}
-        empty={empty}
-        sx={pluginsBoxStyle}
-    />
+// The panels are all closed when the page arrives, and thirty of them with
+// their buttons and icons were most of the work of rendering it. So the server
+// sends each panel's name and description only (PanelSummary), and the browser
+// fills in the rest once the page is up. A transition, so that it never holds
+// up a tap or a scroll.
+const usePanelsReady = (): boolean => {
+    const [ready, setReady] = React.useState(false);
+    React.useEffect(() => {
+        React.startTransition(() => setReady(true));
+    }, []);
+    return ready;
+};
+
+const PanelSummary: React.FC<{plugin: IconGridPlugin; titleId?: string; descriptionId?: string}> = ({plugin, titleId, descriptionId}) => (
+    <>
+        <h3 id={titleId}>{plugin.title}</h3>
+        <p id={descriptionId}>{plugin.description}</p>
+    </>
 );
+
+const PluginIconGrid: React.FC<PluginIconGridProps> = ({plugins, likeCounts, likedSet, token, onTagClick, toolbar, empty}) => {
+    const panelsReady = usePanelsReady();
+
+    return (
+        <TieredCatalogueGrid
+            items={plugins}
+            // Most established first; see utils/pluginTiers.
+            tiers={PLUGIN_TIERS}
+            tierOf={pluginTier}
+            heading="Plugins"
+            sectionId="plugins"
+            getHref={(plugin) => resourcePath(plugin.id)}
+            // A Like keeps its state (and its sign-in notice) between openings,
+            // and every tile stays described by its plugin's description.
+            keepPanelsMounted
+            renderIcon={(plugin) => <PluginIcon plugin={plugin}/>}
+            renderDetails={(plugin, {titleId, descriptionId, inSheet, close}) => (inSheet || panelsReady ? (
+                <PluginDetails
+                    {...plugin}
+                    titleId={titleId}
+                    descriptionId={descriptionId}
+                    likeCount={likeCounts[plugin.id] || 0}
+                    liked={likedSet.has(plugin.id)}
+                    token={token}
+                    trailer={inSheet ? null : trailerFor(plugin.id)}
+                    // In the sheet, a tag filters the grid behind it, so get the
+                    // sheet out of the way of the result first.
+                    onTagClick={inSheet ? (tag) => {
+                        close();
+                        onTagClick(tag);
+                    } : onTagClick}
+                />
+            ) : (
+                <PanelSummary plugin={plugin} titleId={titleId} descriptionId={descriptionId}/>
+            ))}
+            toolbar={toolbar}
+            empty={empty}
+            sx={pluginsBoxStyle}
+        />
+    );
+};
 
 export default PluginIconGrid;

@@ -5,6 +5,7 @@
 // layout, so this pins behaviour and structure; how the grid looks is checked by
 // rendering the page in a browser.
 import React from 'react';
+import {renderToString} from 'react-dom/server';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 
@@ -43,9 +44,8 @@ const PLUGINS: IconGridPlugin[] = [
     },
 ];
 
-const renderGrid = () => render(
-    <PluginIconGrid plugins={PLUGINS} likeCounts={{}} likedSet={new Set()} token={null} onTagClick={vi.fn()}/>,
-);
+const GRID = <PluginIconGrid plugins={PLUGINS} likeCounts={{}} likedSet={new Set()} token={null} onTagClick={vi.fn()}/>;
+const renderGrid = () => render(GRID);
 
 // A tile's caption; its full text also carries the fallback avatar's initial.
 const captionOf = (tile: HTMLElement) => tile.querySelector('.catalogue-tile-caption')?.textContent;
@@ -84,6 +84,16 @@ describe('PluginIconGrid tiles', () => {
         renderGrid();
         const describedBy = tileFor('Fiefs').getAttribute('aria-describedby') as string;
         expect(document.getElementById(describedBy)?.textContent).toBe('Allows players to create fiefs and manage them.');
+    });
+
+    it('sends each closed panel\'s name and description from the server, and leaves the rest to the browser', () => {
+        const html = renderToString(GRID);
+        for (const plugin of PLUGINS) {
+            expect(html).toContain(plugin.description);
+        }
+        expect(html).not.toContain('GitHubIcon');
+        const {container} = render(GRID);
+        expect(container.querySelectorAll('[data-testid="GitHubIcon"]').length).toBeGreaterThan(0);
     });
 
     it('starts with every panel closed', () => {
