@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.21.0] – 2026-12-23
+
 ### Added
 
 - The site keeps its own visit statistics (footfall): no cookies, no third party, and a lasting browser ID only after a yes. The privacy text says what is and is not recorded.
