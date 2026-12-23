@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 - The home page no longer jumps on a first visit when the "What brings you here?" banner appears; it is part of the page from the start.
+- A page view sent to trace no longer carries an address the site has no page for. A mistyped or made-up address under a section such as `/guides/` is reported as the section's route.
 
 ## [0.20.0] – 2026-12-22
 

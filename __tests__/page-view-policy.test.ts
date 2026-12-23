@@ -110,6 +110,11 @@ describe('pageOf', () => {
         expect(pageOf('/about', ['/u/[username]'])).toBe('/about');
     });
 
+    it('sends a variable part only when it names a page the site knows', () => {
+        expect(pageOf('/guides/Jane-Smith-12-Oak-Street')).toBe('/guides/[id]');
+        expect(pageOf('/guides/medieval-factions')).toBe('/guides/medieval-factions');
+    });
+
     it('only normalises routes the site serves', () => {
         for (const route of NORMALISED_ROUTES) {
             expect(PAGE_ROUTES).toContain(route);

@@ -8,6 +8,7 @@
 // rather than a crawler, a monitor or a script, and not a prefetch or a
 // client-side data fetch. The user agent is consulted for the bot check here
 // and nowhere else; nothing about it is reported.
+import { known } from './known-pages';
 import { isBot, pagePath } from './trace-client';
 
 /**
@@ -99,6 +100,12 @@ export function wantsHtml(headers: PageRequest['headers']): boolean {
     return /text\/html/i.test(headers.get('accept') ?? '');
 }
 
+/** The variable route `path` matched, when it names no page the site knows. */
+function unknownRoute(path: string): string | undefined {
+    if (known(path)) return undefined;
+    return PAGE_ROUTES.find((route) => route.includes('[') && routePattern(route).test(path));
+}
+
 /**
  * What is recorded for a page view: the path and nothing else (no query, no
  * fragment, no trailing slash, <= 200 chars), or the route for a path under
@@ -106,8 +113,10 @@ export function wantsHtml(headers: PageRequest['headers']): boolean {
  */
 export function pageOf(pathname: string, normalised: readonly string[] = NORMALISED_ROUTES): string {
     const path = pagePath(pathname);
+    // A static page wins over a pattern that also matches it.
+    if (PAGE_ROUTES.includes(path)) return path;
     const route = normalised.find((candidate) => routePattern(candidate).test(path));
-    return route ?? path;
+    return route ?? unknownRoute(path) ?? path;
 }
 
 /** The decision: report this request as a page view, or not. */
