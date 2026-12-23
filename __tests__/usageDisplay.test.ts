@@ -8,7 +8,7 @@ import {
     usageHeadline,
     versionShares
 } from '../utils/usageDisplay';
-import type {ProgramUsage} from '../utils/traceUsage';
+import type {ProgramUsage} from '../figures/model/ProgramUsage';
 import {usageWithInstalls, usageWithoutInstalls} from './fixtures/traceUsage';
 
 const NOW = Date.parse('2026-10-03T16:00:00Z');

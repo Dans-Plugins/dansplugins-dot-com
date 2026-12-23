@@ -35,9 +35,12 @@ import {
 } from '../../services/pluginVersionService';
 import {pageStyle, sectionHeaderStyle, containerPaddingStyle} from '../../styles/styles';
 import {headingFontFamily} from '../../styles/fontFamilies';
-import {getServerCount} from '../../utils/bstats';
-import {formatTestedVersions, getSpigotListing, shownRating, spigotResourceId, spigotReviewsUrl} from '../../utils/spigot';
-import {getLatestRelease, releasesUrl} from '../../utils/github';
+import {releasesUrl} from '../../figures/core/githubLinks';
+import {spigotResourceId, spigotReviewsUrl} from '../../figures/core/spigotLinks';
+import {shownRating} from '../../figures/core/spigotRating';
+import {formatTestedVersions} from '../../figures/core/testedVersions';
+import type {ProgramUsage} from '../../figures/model/ProgramUsage';
+import {figures} from '../../figures/service';
 import {colorForTitle} from '../../utils/pluginAvatar';
 import {getCatalogueIfAvailable} from '../../services/pluginCatalogueService';
 import ServiceUnavailablePage from '../../components/ServiceUnavailablePage';
@@ -46,7 +49,6 @@ import {absoluteDateFrom} from '../../utils/relativeTime';
 import {DPM_SLUG, DSH_URL, resourceDescription, resourcePath} from '../../utils/resources';
 import {expansionsOf, relatedPlugins, requiredPlugins} from '../../utils/catalogueFilter';
 import {traceNameFor} from '../../utils/traceNames';
-import {getProgramUsage, ProgramUsage} from '../../utils/traceUsage';
 import {trailerFor, worldRendersFor, type PluginTrailer as Trailer} from '../../utils/pluginTrailers';
 import {withChangelogHtml, type RenderedPluginVersion} from '../../utils/markdownHtml';
 
@@ -105,7 +107,7 @@ interface ResourcePageProps {
     expansions: RelatedPlugin[];
     related: RelatedPlugin[];
     // What trace reports about the plugin's use over the last 30 days (see
-    // utils/traceUsage.ts). Null for a plugin that does not report, and
+    // figures/README.md). Null for a plugin that does not report, and
     // whenever trace can't be reached or has no figures yet; the panel is
     // omitted then. `renderedAt` fixes the clock its relative dates use, so
     // the server's markup and the browser's hydration agree.
@@ -206,10 +208,10 @@ export const getServerSideProps: GetServerSideProps<ResourcePageProps | Unavaila
     const spigotId = spigotResourceId(plugin.spigotmcLink);
     const traceName = traceNameFor(slug);
     const [serverCount, spigotListing, latestFromGithub, usage] = await Promise.all([
-        plugin.bStatsId ? getServerCount(plugin.bStatsId) : Promise.resolve(undefined),
-        spigotId ? getSpigotListing(spigotId) : Promise.resolve(undefined),
-        mirroredLatest ? Promise.resolve(undefined) : getLatestRelease(plugin.githubLink),
-        traceName ? getProgramUsage(traceName) : Promise.resolve(undefined)
+        plugin.bStatsId ? figures.serverCount(plugin.bStatsId) : Promise.resolve(undefined),
+        spigotId ? figures.listing(spigotId) : Promise.resolve(undefined),
+        mirroredLatest ? Promise.resolve(undefined) : figures.latestRelease(plugin.githubLink),
+        traceName ? figures.programUsage(traceName) : Promise.resolve(undefined)
     ]);
 
     return {

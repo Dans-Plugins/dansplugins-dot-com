@@ -10,7 +10,7 @@ import {
     windowStarts,
     type TrendPoint
 } from '../utils/usageTrends';
-import type {ProgramUsage} from '../utils/traceUsage';
+import type {ProgramUsage} from '../figures/model/ProgramUsage';
 import {thirtyDays, usageWithDailyServers, usageWithInstalls, usageWithoutInstalls} from './fixtures/traceUsage';
 
 // The fixtures' 30 days run Sep 4 – Oct 3, 2026; this clock is on Oct 3, so

@@ -15,7 +15,7 @@
 //    server counts, and a share of starts — labelled so — when it does not.
 
 import {relativeTimeFrom} from './relativeTime';
-import type {ProgramUsage} from './traceUsage';
+import type {ProgramUsage} from '../figures/model/ProgramUsage';
 import {windowStarts} from './usageTrends';
 
 /** Where the figures come from and how they are collected; every usage view links it. */

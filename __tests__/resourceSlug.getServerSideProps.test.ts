@@ -2,12 +2,10 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {GetServerSidePropsContext} from 'next';
 
 import {getServerSideProps} from '../pages/resources/[slug]';
-import {clearServerCountCache} from '../utils/bstats';
-import {clearSpigotListingCache} from '../utils/spigot';
+import {figures} from '../figures/service';
 import {CATALOGUE_CACHE_TTL_MS, clearCatalogueCache} from '../services/pluginCatalogueService';
 import {RETRY_AFTER_SECONDS} from '../utils/serviceUnavailable';
 import {fakeResponse} from './fixtures/fakeResponse';
-import {clearTraceUsageCache} from '../utils/traceUsage';
 import {catalogueResponse} from './fixtures/catalogue';
 import {PLUGIN_TRAILERS} from '../utils/pluginTrailers';
 import type {PluginDownloads, PluginVersion} from '../services/pluginVersionService';
@@ -127,12 +125,11 @@ const stubUpstreams = ({servers, tag, versions, downloads, tested, rating, spigo
 };
 
 beforeEach(() => {
-    // Server counts are cached across renders (utils/bstats.ts); each test
+    // Server counts are cached across renders (figures/service); each test
     // must start from an empty cache or a count leaks from the previous one.
-    clearServerCountCache();
-    clearSpigotListingCache();
+    figures.clear();
     clearCatalogueCache();
-    clearTraceUsageCache();
+    figures.clear();
     // The default case is the one that matters most: an unmirrored plugin, where
     // the latest tag still comes from the live GitHub call.
     stubUpstreams({servers: 1234, tag: 'v1.2.3', versions: [], tested: ['1.18', '1.19', '1.20'], firstReleasedAt: null});
@@ -403,8 +400,7 @@ describe('resource page getServerSideProps', () => {
         // rather than losing it.
         await getServerSideProps(contextWithSlug(KNOWN_SLUG));
         // Only the catalogue stays warm; the figure caches have their own tests.
-        clearServerCountCache();
-        clearSpigotListingCache();
+        figures.clear();
         vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network unreachable')));
 
         const result = await getServerSideProps(contextWithSlug(KNOWN_SLUG)) as ResourcePropsShape;

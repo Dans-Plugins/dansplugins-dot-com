@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getLatestRelease, parseGithubRepo, releasesUrl } from '../utils/github';
+import {parseGithubRepo, releasesUrl} from '../figures/core/githubLinks';
+import {figures} from '../figures/service';
 
 const stubFetch = (response: Partial<Response>) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response as Response));
@@ -48,34 +49,34 @@ describe('releasesUrl', () => {
 describe('getLatestRelease', () => {
     it('returns the tag name from a well-formed response', async () => {
         stubFetch({ ok: true, json: async () => ({ tag_name: 'v1.2.3' }) });
-        expect(await getLatestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBe('v1.2.3');
+        expect(await figures.latestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBe('v1.2.3');
     });
 
     it('returns undefined on a 404 (no releases) without logging an error', async () => {
         stubFetch({ ok: false, status: 404, statusText: 'Not Found' });
-        expect(await getLatestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
+        expect(await figures.latestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
         expect(console.error).not.toHaveBeenCalled();
     });
 
     it('returns undefined on a non-ok, non-404 response', async () => {
         stubFetch({ ok: false, status: 503, statusText: 'Service Unavailable' });
-        expect(await getLatestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
+        expect(await figures.latestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
         expect(console.error).toHaveBeenCalled();
     });
 
     it('returns undefined when tag_name is missing', async () => {
         stubFetch({ ok: true, json: async () => ({ unexpected: 'shape' }) });
-        expect(await getLatestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
+        expect(await figures.latestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
     });
 
     it('returns undefined when fetch rejects', async () => {
         vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
-        expect(await getLatestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
+        expect(await figures.latestRelease('https://github.com/Dans-Plugins/Activity-Tracker')).toBeUndefined();
     });
 
     it('returns undefined for a link that is not a GitHub URL', async () => {
         vi.stubGlobal('fetch', vi.fn());
-        expect(await getLatestRelease('https://example.com/foo/bar')).toBeUndefined();
+        expect(await figures.latestRelease('https://example.com/foo/bar')).toBeUndefined();
         expect(fetch).not.toHaveBeenCalled();
     });
 });

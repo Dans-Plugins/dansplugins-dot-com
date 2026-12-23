@@ -8,7 +8,7 @@ vi.mock('../utils/visitCounter', () => ({
 }));
 
 import {getServerSideProps} from '../pages/index';
-import {clearSpigotListingCache} from '../utils/spigot';
+import {figures} from '../figures/service';
 import {clearCatalogueCache} from '../services/pluginCatalogueService';
 import {API_CATALOGUE, catalogueResponse} from './fixtures/catalogue';
 import {recordVisit} from '../utils/visitCounter';
@@ -37,9 +37,9 @@ interface HomePropsShape {
 }
 
 beforeEach(() => {
-    // Tested versions are cached across renders (utils/spigot.ts); start each
+    // Tested versions are cached across renders (figures/service); start each
     // test from an empty cache or a list leaks from the previous one.
-    clearSpigotListingCache();
+    figures.clear();
     clearCatalogueCache();
     // The catalogue answers; every other upstream (bStats, Spiget, the release
     // mirror) is unreachable, so every figure resolves to undefined inside its

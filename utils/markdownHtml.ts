@@ -15,7 +15,7 @@ import {createElement, type ReactNode} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import Markdown from 'markdown-to-jsx';
 import {resolveRepoLink} from './guides';
-import {parseGithubRepo} from './github';
+import {parseGithubRepo} from '../figures/core/githubLinks';
 import type {PluginVersion} from '../services/pluginVersionService';
 
 interface RepoAnchorProps {

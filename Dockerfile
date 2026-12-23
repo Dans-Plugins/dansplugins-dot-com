@@ -10,6 +10,7 @@ RUN npm install
 
 # Bundle app source
 COPY components ./components
+COPY figures ./figures
 COPY pages ./pages
 COPY public ./public
 COPY services ./services

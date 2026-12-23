@@ -8,7 +8,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {cleanup, render, screen} from '@testing-library/react';
 import TrendSparkline from '../components/TrendSparkline';
 import {usageTrends, type Trend} from '../utils/usageTrends';
-import type {DailyStarts} from '../utils/traceUsage';
+import type {DailyStarts} from '../figures/model/ProgramUsage';
 import {usageWithDailyServers, usageWithoutInstalls} from './fixtures/traceUsage';
 
 afterEach(cleanup);

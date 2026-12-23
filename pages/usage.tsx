@@ -12,7 +12,8 @@ import {getCatalogue} from '../services/pluginCatalogueService';
 import {colorForTitle} from '../utils/pluginAvatar';
 import {resourcePath} from '../utils/resources';
 import {TRACE_PROGRAM_NAMES, traceReportingSlugs} from '../utils/traceNames';
-import {getProgramUsage, getUsageSummary, ProgramUsage} from '../utils/traceUsage';
+import type {ProgramUsage} from '../figures/model/ProgramUsage';
+import {figures} from '../figures/service';
 import {
     SERVERS_COUNTED_NOTE,
     activeServersLabel,
@@ -45,16 +46,16 @@ export const getServerSideProps: GetServerSideProps<UsagePageProps> = async () =
     // One summary call says which programs trace has heard from at all, so a
     // plugin that has never reported costs no request of its own. If the
     // summary itself is unavailable every plugin is asked; each answer is
-    // cached (utils/traceUsage.ts) and a failure is just a row without figures.
+    // cached (figures/service) and a failure is just a row without figures.
     // The summary's distinct-server count (`installs`) is used; its raw event
-    // counts are dropped in utils/traceUsage.ts and never shown.
-    const [catalogue, summary] = await Promise.all([getCatalogue(), getUsageSummary()]);
+    // counts are dropped in figures/core/traceAnswers.ts and never shown.
+    const [catalogue, summary] = await Promise.all([getCatalogue(), figures.usageSummary()]);
     const known = summary ? new Set(summary.map((row) => row.application)) : null;
     const installsByName = new Map((summary ?? []).map((row) => [row.application, row.installs]));
     const slugs = traceReportingSlugs();
     const usages = await Promise.all(slugs.map((slug) => {
         const name = TRACE_PROGRAM_NAMES[slug];
-        return known && !known.has(name) ? Promise.resolve(undefined) : getProgramUsage(name);
+        return known && !known.has(name) ? Promise.resolve(undefined) : figures.programUsage(name);
     }));
     const rows: UsageRow[] = slugs.map((slug, i) => {
         const plugin = catalogue.find((p) => p.id === slug);
