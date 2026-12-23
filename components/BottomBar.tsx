@@ -6,7 +6,6 @@ import {absoluteDateFrom} from '../utils/relativeTime';
 import CodeIcon from '@mui/icons-material/Code';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import DnsIcon from '@mui/icons-material/Dns';
 
 // Import styles
 import {
@@ -95,12 +94,6 @@ const BottomBar: React.FC<BottomBarProps> = ({version, visits, startDate}) => {
                             icon={<MenuBookIcon/>}
                         >
                             Knowledge Base
-                        </FooterButton>
-                        <FooterButton
-                            href="https://dansserverhosting.com"
-                            icon={<DnsIcon/>}
-                        >
-                            Free Server Hosting
                         </FooterButton>
                     </Box>
                 </Box>

@@ -11,16 +11,12 @@ import {FAMILY_LABEL, SITE_FAMILY} from '../utils/siteFamily';
 afterEach(cleanup);
 
 describe('BottomBar links', () => {
-    it('links the knowledge base and free server hosting in a new tab', () => {
+    it('links the knowledge base in a new tab', () => {
         render(<BottomBar version="1.0.0"/>);
 
         const kb = screen.getByRole('link', {name: /Knowledge Base/});
         expect(kb.getAttribute('href')).toBe('https://zettel.dansplugins.com');
         expect(kb.getAttribute('target')).toBe('_blank');
-
-        const dsh = screen.getByRole('link', {name: /Free Server Hosting/});
-        expect(dsh.getAttribute('href')).toBe('https://dansserverhosting.com');
-        expect(dsh.getAttribute('target')).toBe('_blank');
     });
 
     it('links the rest of the site family in the same tab and marks this site', () => {
