@@ -109,6 +109,16 @@ export const brandNameStyle = (theme: Theme) => ({
 });
 
 /**
+ * Brand name text: smaller on phones, and smaller again on the narrowest ones, where
+ * the light/dark switch would otherwise cover its end
+ */
+export const brandTextStyle = {
+    fontSize: {xs: '1.05rem', sm: '1.25rem'},
+    whiteSpace: 'nowrap',
+    '@media (max-width: 359.95px)': {fontSize: '0.875rem'},
+};
+
+/**
  * Flexible toolbar layout with customizable alignment
  */
 export const toolbarStyle = (theme: Theme, options?: { justifyContent?: string; flexWrap?: string }) => ({

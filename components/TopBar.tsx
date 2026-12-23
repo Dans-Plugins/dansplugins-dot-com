@@ -31,6 +31,7 @@ import {
     appBarStyle,
     navButtonStyle,
     brandNameStyle,
+    brandTextStyle,
     toolbarStyle,
     toggleSwitchBoxStyle,
     flexContainerStyle,
@@ -129,7 +130,7 @@ const BrandName: React.FC = () => (
     >
         {/* Scaled down on phones so the wordmark, the dark-mode toggle and the
             menu button share one row instead of the bar wrapping to two. */}
-        <Typography variant="h6" color="inherit" component="span" sx={{fontSize: {xs: '1.05rem', sm: '1.25rem'}, whiteSpace: 'nowrap'}}>
+        <Typography variant="h6" color="inherit" component="span" sx={brandTextStyle}>
             Dan&apos;s Plugins Community
         </Typography>
     </Link>
@@ -274,7 +275,14 @@ const TopBar: React.FC = () => {
         >
             {/* One row at every width: the drawer takes over before the inline
                 nav would need to wrap. */}
-            <Toolbar sx={(theme) => ({...toolbarStyle(theme), flexWrap: 'nowrap'})}>
+            <Toolbar
+                sx={(theme) => ({
+                    ...toolbarStyle(theme),
+                    flexWrap: 'nowrap',
+                    // Room for the whole brand name beside the switch and the menu button.
+                    '@media (max-width: 359.95px)': {paddingX: theme.spacing(1)},
+                })}
+            >
                 <Box sx={(theme) => ({...flexContainerStyle(theme, {flexWrap: 'nowrap'}), minWidth: 0})}>
                     <BrandName/>
 
