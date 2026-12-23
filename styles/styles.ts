@@ -60,7 +60,13 @@ export const pageStyle = (theme: Theme) => ({
 /**
  * Plugins container layout configuration
  */
-export const pluginsBoxStyle = {flexGrow: 1, marginBottom: 2};
+export const pluginsBoxStyle = {
+    flexGrow: 1,
+    marginBottom: 2,
+    // The four sort buttons share one row. On the narrowest phones their usual text and
+    // side padding make that row, and so the whole page, wider than the screen.
+    '@media (max-width: 359.95px)': {'& .MuiToggleButton-root': {paddingX: '3px', fontSize: '0.7rem', letterSpacing: 0}},
+};
 
 /**
  * Standard vertical padding for containers
@@ -187,6 +193,8 @@ export const blurbTitleStyle = (theme: Theme) => ({
     letterSpacing: '-0.02em',
     marginBottom: theme.spacing(4),
     textAlign: 'center',
+    // At full size the longest word is wider than the narrowest phones.
+    '@media (max-width: 359.95px)': {fontSize: '2.75rem'},
 });
 
 /**
