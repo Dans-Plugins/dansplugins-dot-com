@@ -4,7 +4,7 @@ import InsightsIcon from '@mui/icons-material/Insights';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import {NextLinkComposed} from './NextLinkComposed';
 import TrendSparkline from './TrendSparkline';
-import type {ProgramUsage} from '../utils/traceUsage';
+import type {ProgramUsage} from '../figures/model/ProgramUsage';
 import {
     SERVERS_COUNTED_NOTE,
     TRACE_HOW_IT_WORKS_URL,

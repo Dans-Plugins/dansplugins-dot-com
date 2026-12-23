@@ -85,7 +85,7 @@ public class ReleaseSyncService {
     /**
      * The {@code owner/repo} slug in a repository URL, e.g.
      * {@code https://github.com/Dans-Plugins/Fiefs} to {@code Dans-Plugins/Fiefs}.
-     * Mirrors {@code parseGithubRepo} in the website's {@code utils/github.ts},
+     * Mirrors {@code parseGithubRepo} in the website's {@code figures/core/githubLinks.ts},
      * so both sides resolve a catalogue entry to the same repository.
      *
      * @return the slug, or empty if the URL names no repository

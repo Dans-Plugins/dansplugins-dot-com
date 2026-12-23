@@ -1,4 +1,4 @@
-import type {ProgramUsage} from '../../utils/traceUsage';
+import type {ProgramUsage} from '../../figures/model/ProgramUsage';
 
 // 30 UTC days ending 2026-10-03, oldest first, as trace serves them.
 export const thirtyDays = (perDay: (i: number) => number = (i) => (i % 7) + 1) =>

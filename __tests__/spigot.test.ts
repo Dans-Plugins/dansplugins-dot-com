@@ -1,15 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-    MIN_REVIEWS_FOR_RATING,
-    clearSpigotListingCache,
-    formatTestedVersions,
-    getSpigotListing,
-    getSpigotListingsWithRateLimit,
-    shownRating,
-    spigotResourceId,
-    spigotReviewsUrl
-} from '../utils/spigot';
-import {DECORATIVE_FIGURES} from '../utils/backgroundCache';
+import {spigotResourceId, spigotReviewsUrl} from '../figures/core/spigotLinks';
+import {MIN_REVIEWS_FOR_RATING, shownRating} from '../figures/core/spigotRating';
+import {formatTestedVersions} from '../figures/core/testedVersions';
+import {figures} from '../figures/service';
+import {DECORATIVE_FIGURES} from '../figures/service/timings';
 
 // Build a minimal fetch Response stub for the Spiget resource endpoint.
 const stubFetch = (response: Partial<Response>) => {
@@ -21,7 +15,7 @@ const resourceWith = (testedVersions: unknown, extra: Record<string, unknown> = 
 const listing = (testedVersions: string[]) => ({ testedVersions, rating: null, downloads: null });
 
 beforeEach(() => {
-    clearSpigotListingCache();
+    figures.clear();
     vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -48,7 +42,7 @@ describe('spigotResourceId', () => {
 describe('getSpigotListing', () => {
     it('returns the tested versions, rating and downloads Spiget gives, asking only for those fields', async () => {
         stubFetch(resourceWith(['1.18', '1.19', '1.20'], { rating: { count: 45, average: 4.7 }, downloads: 63788 }));
-        expect(await getSpigotListing('96724')).toEqual({
+        expect(await figures.listing('96724')).toEqual({
             testedVersions: ['1.18', '1.19', '1.20'],
             rating: { average: 4.7, count: 45 },
             downloads: 63788
@@ -59,41 +53,41 @@ describe('getSpigotListing', () => {
 
     it('drops tested-version entries that are not non-empty strings', async () => {
         stubFetch(resourceWith(['1.21', 7, '', null]));
-        expect((await getSpigotListing('1'))?.testedVersions).toEqual(['1.21']);
+        expect((await figures.listing('1'))?.testedVersions).toEqual(['1.21']);
     });
 
     it('reads a missing or malformed rating or download count as null, and missing versions as none', async () => {
         stubFetch({ ok: true, json: async () => ({ id: 1, rating: { count: 'many' }, downloads: '5' }) });
-        expect(await getSpigotListing('1')).toEqual({ testedVersions: [], rating: null, downloads: null });
+        expect(await figures.listing('1')).toEqual({ testedVersions: [], rating: null, downloads: null });
     });
 
     it('keeps a zero-review rating as figures, so the threshold decides rather than absence', async () => {
         stubFetch(resourceWith([], { rating: { count: 0, average: 0 } }));
-        expect((await getSpigotListing('1'))?.rating).toEqual({ average: 0, count: 0 });
+        expect((await figures.listing('1'))?.rating).toEqual({ average: 0, count: 0 });
     });
 
     it('returns undefined on a non-OK response, a non-object body, or a rejected fetch', async () => {
         stubFetch({ ok: false, status: 404, statusText: 'Not Found' });
-        expect(await getSpigotListing('1')).toBeUndefined();
-        clearSpigotListingCache();
+        expect(await figures.listing('1')).toBeUndefined();
+        figures.clear();
         stubFetch({ ok: true, json: async () => null });
-        expect(await getSpigotListing('1')).toBeUndefined();
-        clearSpigotListingCache();
+        expect(await figures.listing('1')).toBeUndefined();
+        figures.clear();
         vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
-        expect(await getSpigotListing('1')).toBeUndefined();
+        expect(await figures.listing('1')).toBeUndefined();
     });
 
     it('bounds every Spiget request with an abort signal', async () => {
         stubFetch(resourceWith(['1.21']));
-        await getSpigotListing('1');
+        await figures.listing('1');
         const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
         expect(init.signal).toBeInstanceOf(AbortSignal);
     });
 
     it('serves a cached list without asking Spiget again inside the TTL', async () => {
         stubFetch(resourceWith(['1.21']));
-        expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
-        expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
+        expect(await figures.listing('1')).toEqual(listing(['1.21']));
+        expect(await figures.listing('1')).toEqual(listing(['1.21']));
         expect(fetch).toHaveBeenCalledTimes(1);
     });
 
@@ -101,14 +95,14 @@ describe('getSpigotListing', () => {
         vi.useFakeTimers();
         try {
             stubFetch(resourceWith(['1.21']));
-            expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
+            expect(await figures.listing('1')).toEqual(listing(['1.21']));
             vi.advanceTimersByTime(DECORATIVE_FIGURES.ttlMs + 1);
             vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('timeout')));
-            expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
+            expect(await figures.listing('1')).toEqual(listing(['1.21']));
             expect(fetch).toHaveBeenCalledTimes(1);
             // The failure re-stamped the entry, so the next render is served
             // from cache instead of paying the timeout again.
-            expect(await getSpigotListing('1')).toEqual(listing(['1.21']));
+            expect(await figures.listing('1')).toEqual(listing(['1.21']));
             expect(fetch).toHaveBeenCalledTimes(1);
         } finally {
             vi.useRealTimers();
@@ -124,14 +118,14 @@ describe('getSpigotListingsWithRateLimit', () => {
             }
             return Promise.resolve({ ok: false, status: 503, statusText: 'Service Unavailable' } as Response);
         }));
-        const result = await getSpigotListingsWithRateLimit(['1', '2'], 1);
+        const result = await figures.listings(['1', '2'], 1);
         expect(result.get('1')).toEqual(listing(['1.20']));
         expect(result.get('2')).toBeUndefined();
     });
 
     it('makes no request for an empty list', async () => {
         vi.stubGlobal('fetch', vi.fn());
-        expect((await getSpigotListingsWithRateLimit([])).size).toBe(0);
+        expect((await figures.listings([])).size).toBe(0);
         expect(fetch).not.toHaveBeenCalled();
     });
 });

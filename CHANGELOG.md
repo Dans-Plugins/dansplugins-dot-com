@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - The home page takes about half the server's work to build: the closed plugin panels are sent with their name and description, and the browser fills in their buttons and figures once the page is up.
 - The home page and plugin pages no longer wait for bStats and SpigotMC to refresh their figures: the last figures are shown while new ones are fetched behind the page.
+- The code that reads figures from bStats, SpigotMC, trace and GitHub now lives in `figures/`, with its rules, its interfaces and each service's calls in separate files. Nothing on the pages changes.
 
 ### Removed
 

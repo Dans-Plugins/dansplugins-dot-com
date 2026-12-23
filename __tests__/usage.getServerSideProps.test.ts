@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {GetServerSidePropsContext} from 'next';
 
 import {getServerSideProps} from '../pages/usage';
-import {clearTraceUsageCache} from '../utils/traceUsage';
+import {figures} from '../figures/service';
 import {clearCatalogueCache} from '../services/pluginCatalogueService';
 import {catalogueResponse} from './fixtures/catalogue';
 import {summaryWithInstalls, usageWithInstalls, usageWithoutInstalls} from './fixtures/traceUsage';
@@ -44,7 +44,7 @@ const programUrls = () => (fetch as unknown as ReturnType<typeof vi.fn>).mock.ca
     .filter((url) => url.includes('/api/public/programs/'));
 
 beforeEach(() => {
-    clearTraceUsageCache();
+    figures.clear();
     clearCatalogueCache();
     vi.spyOn(console, 'error').mockImplementation(() => {});
 });

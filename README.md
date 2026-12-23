@@ -21,7 +21,7 @@ This repository holds both halves of the site:
 
 | Path | What it is | Toolchain |
 | --- | --- | --- |
-| repository root | The Next.js front end (`pages/`, `components/`, `services/`, `utils/`) | Node.js 18.17+ |
+| repository root | The Next.js front end (`pages/`, `components/`, `services/`, `utils/`, and [`figures/`](figures/README.md) for figures from outside services) | Node.js 18.17+ |
 | [`dpc-api/`](dpc-api/README.md) | The Spring Boot back end serving community data (accounts, likes, factions, the plugin catalogue) | Java 17, Maven (via the bundled `./mvnw`) |
 
 Front-end work needs only Node.js, though most pages have little to show until a `dpc-api` answers (see [First Time Installation](#first-time-installation)). Back-end work also needs Java 17. Running the whole stack locally is easiest with Docker Compose — see [Development](#development).

@@ -15,8 +15,9 @@ import React from 'react';
 import BottomBar from '../components/BottomBar'
 import { recordVisit } from '../utils/visitCounter';
 import { requestAddress } from '@kingdom-community/web-guards';
-import { getServerCountsWithRateLimit } from '../utils/bstats';
-import { getSpigotListingsWithRateLimit, shownRating, spigotResourceId } from '../utils/spigot';
+import { spigotResourceId } from '../figures/core/spigotLinks';
+import { shownRating } from '../figures/core/spigotRating';
+import { figures } from '../figures/service';
 import { getLatestVersionsBySlug } from '../services/pluginVersionService';
 import { getCatalogue, type CataloguePlugin } from '../services/pluginCatalogueService';
 import { getLikeCounts, getMyLikes } from '../services/likeService';
@@ -171,8 +172,8 @@ export const getServerSideProps = async ({req}: Pick<GetServerSidePropsContext, 
     // Neither figure is load-bearing: both helpers swallow their own errors, and
     // a missing one hides a chip rather than failing the page.
     const [serverCountsMap, spigotListings, latestVersionsMap] = await Promise.all([
-        getServerCountsWithRateLimit(bStatsIds, 5),
-        getSpigotListingsWithRateLimit(spigotIds, 5),
+        figures.serverCounts(bStatsIds, 5),
+        figures.listings(spigotIds, 5),
         getLatestVersionsBySlug()
     ]);
 

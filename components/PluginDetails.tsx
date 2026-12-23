@@ -13,7 +13,7 @@ import {NextLinkComposed} from './NextLinkComposed';
 import {pluginDetailsActionsStyle} from '../styles/styles';
 import {resourcePath} from '../utils/resources';
 import {downloadsLabel} from '../services/pluginVersionService';
-import {formatTestedVersions} from '../utils/spigot';
+import {formatTestedVersions} from '../figures/core/testedVersions';
 import type {PluginTrailer as Trailer} from '../utils/pluginTrailers';
 
 // Everything the catalogue says about one plugin — what it is, its figures, and
@@ -37,11 +37,11 @@ export interface PluginDetailsProps {
     // SpigotMC listing shows per resource. Absent or zero hides the chip.
     downloadCount?: number | null;
     // Minecraft versions the author lists as tested on the plugin's SpigotMC
-    // page, mirrored through Spiget (utils/spigot.ts). Absent or empty hides
+    // page, mirrored through Spiget (figures/). Absent or empty hides
     // the chip; a plugin with no SpigotMC page never has one.
     testedVersions?: string[] | null;
     // SpigotMC's star rating, already past the review threshold (see
-    // shownRating in utils/spigot.ts); null hides the chip. A bridge until
+    // shownRating in figures/core/spigotRating.ts); null hides the chip. A bridge until
     // the site has reviews of its own, and labelled as SpigotMC's.
     spigotRating?: { average: number; count: number } | null;
     // What the plugin is for, from the catalogue. Clicking one filters the

@@ -14,7 +14,7 @@
 // days before them. Today's partial day (trace's window runs to now) is left
 // out of that comparison, so a chart read at breakfast does not say "down".
 
-import type {DailyStarts, ProgramUsage} from './traceUsage';
+import type {DailyStarts, ProgramUsage} from '../figures/model/ProgramUsage';
 
 export interface TrendPoint {
     day: string;

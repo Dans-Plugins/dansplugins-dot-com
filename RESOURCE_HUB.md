@@ -32,9 +32,9 @@ as resource pages.
 | SpigotMC concept | Where it already lives in DPC |
 | --- | --- |
 | Resource listing | The `plugins` table, read through `services/pluginCatalogueService.ts` and rendered as an icon grid on `/` (`components/PluginIconGrid.tsx`, details in a hover/focus panel), with search, sort and filters behind a toggle |
-| Download / version | Latest release on each card, from `dpc-api`'s release mirror (`services/pluginVersionService.ts`); a resource page with nothing mirrored asks GitHub directly (`utils/github.ts`) |
-| Install count | bStats server counts (`utils/bstats.ts`), and active servers as reported to trace (`utils/traceUsage.ts`) |
-| Tested Minecraft versions | SpigotMC's own field, mirrored through Spiget (`utils/spigot.ts`) |
+| Download / version | Latest release on each card, from `dpc-api`'s release mirror (`services/pluginVersionService.ts`); a resource page with nothing mirrored asks GitHub directly (`figures/adapters/GitHubLatestRelease.ts`) |
+| Install count | bStats server counts (`figures/adapters/BStatsServerCounts.ts`), and active servers as reported to trace (`figures/adapters/TraceProgramUsage.ts`) |
+| Tested Minecraft versions | SpigotMC's own field, mirrored through Spiget (`figures/adapters/SpigetResourceListings.ts`) |
 | Rating | SpigotMC's, bridged through the same Spiget listing and labelled as theirs, until reviews of the site's own exist |
 | Tags, categories | Hand-curated `tags` per plugin in `plugin_tags` (`V20`), edited at `/admin/plugins`; filters on `/`, related plugins on a resource page |
 | Dependencies | Hand-curated `requires` per plugin in `plugin_requires` (`V25`, #349), edited at `/admin/plugins`; a resource page lists its "Expansions" (plugins requiring it) above related plugins and an add-on says "Requires …" with a link back. Never inferred from tags |
