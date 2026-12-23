@@ -12,6 +12,7 @@ RUN npm install
 COPY components ./components
 COPY figures ./figures
 COPY pages ./pages
+COPY footfall ./footfall
 COPY public ./public
 COPY services ./services
 COPY styles ./styles

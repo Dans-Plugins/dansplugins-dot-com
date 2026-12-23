@@ -34,6 +34,7 @@ import {pageStyle, sectionHeaderStyle, containerPaddingStyle} from '../styles/st
 import {relativeTimeFrom} from '../utils/relativeTime'
 import {getApiBaseUrl} from '../utils/apiBase'
 import {safeHttpUrl} from '../utils/safeUrl'
+import {recordAction} from '../footfall/client';
 
 const version = require('../package.json').version
 
@@ -80,6 +81,7 @@ const LeaderboardPage: NextPage = () => {
         try {
             await navigator.clipboard.writeText(ip)
             setCopied(true)
+            recordAction('copy-server-address')
         } catch {
             // Clipboard can be unavailable (older browsers, insecure origin); the
             // address is still visible on the chip for manual copying.

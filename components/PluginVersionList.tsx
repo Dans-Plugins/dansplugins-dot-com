@@ -21,6 +21,7 @@ import {markdownLinkStyle} from '../styles/styles';
 import {headingFontFamily} from '../styles/fontFamilies';
 import type {RenderedPluginVersion} from '../utils/markdownHtml';
 import {absoluteDateFrom} from '../utils/relativeTime';
+import {recordAction} from '../footfall/client';
 
 interface PluginVersionListProps {
     // Each release's notes are rendered on the server (withChangelogHtml in
@@ -95,6 +96,7 @@ const AssetButtons: React.FC<{version: PluginVersion}> = ({version}) => (
                 startIcon={<DownloadIcon/>}
                 component={Link}
                 href={siteDownloadUrl(asset)}
+                onClick={() => recordAction('download-plugin')}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
             >

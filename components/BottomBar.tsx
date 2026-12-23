@@ -64,6 +64,7 @@ const BottomBar: React.FC<BottomBarProps> = ({version, visits, startDate}) => {
                 })}>
                     <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5 }}>
                         <VersionNumber version={version}/>
+                        <Typography component="a" href="/privacy" variant="caption" color="inherit">Privacy</Typography>
                         {visits != null && formattedDate && (
                             <>
                                 <Typography variant="body2" color="inherit">

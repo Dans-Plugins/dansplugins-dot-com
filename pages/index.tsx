@@ -33,6 +33,7 @@ import {
     pluginsBoxStyle,
     visuallyHiddenStyle
 } from '../styles/styles';
+import {recordAction} from '../footfall/client';
 
 const SectionDivider: React.FC = () => (
     <Box sx={(theme) => sectionDividerStyle(theme)}/>
@@ -217,6 +218,7 @@ const Home: NextPage<HomeProps> = ({ visits, startDate, pluginsWithCounts }) => 
     };
 
     const chooseDeveloper = () => {
+        recordAction('choose-developer');
         window.localStorage.setItem(EXPERIENCE_CHOSEN_KEY, 'true');
         setShowBanner(false);
         router.push('/dev');

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The site keeps its own visit statistics (footfall): no cookies, no third party, and a lasting browser ID only after a yes. The privacy text says what is and is not recorded.
+
 ### Changed
 
 - The home page takes about half the server's work to build: the closed plugin panels are sent with their name and description, and the browser fills in their buttons and figures once the page is up.

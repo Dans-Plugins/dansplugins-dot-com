@@ -6,6 +6,9 @@ import {COLOR_MODE_STORAGE_KEY, ColorMode, resolveInitialColorMode} from '../uti
 import {touchTargetOverrides} from '../styles/touchTargets';
 import {inter, spaceGrotesk} from '../styles/fonts';
 import {BODY_FONT_VAR, bodyFontFamily, HEADING_FONT_VAR, headingFontFamily} from '../styles/fontFamilies';
+import {SiteFootfall} from '../components/SiteFootfall';
+import {useRouter} from 'next/router';
+import {getStoredToken} from '../utils/session';
 
 function MyApp({Component, pageProps}: AppProps) {
     // Start from a stable default for server-side rendering, then resolve the
@@ -13,6 +16,14 @@ function MyApp({Component, pageProps}: AppProps) {
     // lookup during render would diverge between server and client and cause a
     // hydration mismatch.
     const [mode, setMode] = useState<ColorMode>('dark');
+
+    // For the visit statistics, yes or no only: read as the top bar reads it,
+    // after mount and on each navigation. Unknown until then.
+    const router = useRouter();
+    const [signedIn, setSignedIn] = useState<boolean | undefined>(undefined);
+    useEffect(() => {
+        setSignedIn(Boolean(getStoredToken()));
+    }, [router?.asPath]);
 
     useEffect(() => {
         const stored = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY);
@@ -186,6 +197,7 @@ function MyApp({Component, pageProps}: AppProps) {
                         Skip to main content
                     </Box>
                     <Component {...pageProps} />
+                    <SiteFootfall signedIn={signedIn}/>
                 </ThemeProvider>
             </ColorModeContext.Provider>
         </>
