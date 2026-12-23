@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- The footer's "Free Server Hosting" button. The row of sister sites below it already links Dan's Server Hosting.
+
 ## [0.20.0] – 2026-12-22
 
 ### Added
