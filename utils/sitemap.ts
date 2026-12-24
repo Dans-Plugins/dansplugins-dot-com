@@ -51,7 +51,7 @@ export const NOINDEX_PATHS: readonly string[] = ['/account', '/admin', '/dev'];
 // Escape the five characters XML reserves. Today's paths are plain slugs, but a
 // future path carrying a query string or an ampersand would otherwise emit
 // invalid XML that a crawler rejects outright.
-const escapeXml = (value: string): string =>
+export const escapeXml = (value: string): string =>
     value
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')

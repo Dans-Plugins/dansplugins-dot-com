@@ -15,9 +15,11 @@ vi.mock('next/router', () => ({useRouter: () => ({pathname: '/news', asPath: '/n
 // The page module imports getNewsPosts for its server side, which reads and
 // seeds data/news.json on disk. Mock it so rendering never touches that file.
 vi.mock('../utils/newsStorage', () => ({getNewsPosts: vi.fn()}));
+vi.mock('../services/releaseNewsService', () => ({getReleaseNews: vi.fn()}));
 
 import News from '../pages/news';
 import type {NewsPost} from '../utils/newsStorage';
+import type {Release} from '../utils/releaseNews';
 
 afterEach(cleanup);
 
@@ -95,5 +97,43 @@ describe('/news page', () => {
         expect(screen.getByRole('heading', {level: 1, name: 'News'})).toBeTruthy();
         expect(screen.getByText('No news yet. Check back soon!')).toBeTruthy();
         expect(screen.queryAllByRole('heading', {level: 2})).toHaveLength(0);
+    });
+
+    const release = (tag: string, publishedAt: string, summary = `Notes of ${tag}.`): Release =>
+        ({slug: 'currencies', plugin: 'Currencies', tag, publishedAt, summary});
+
+    it('puts one card per plugin among the announcements, linked to the plugin page', () => {
+        render(<News posts={[post({id: 'old'})]} releases={[
+            release('v2.0.0', '2026-12-19T01:00:00.000Z'),
+            release('v1.9.0', '2026-12-10T01:00:00.000Z'),
+        ]}/>);
+
+        expect(screen.getAllByRole('heading', {level: 2}).map((h) => h.textContent))
+            .toEqual(['Currencies v2.0.0', 'Post old']);
+        const newest = within(card('Currencies v2.0.0'));
+        expect(newest.getByRole('link', {name: 'Currencies v2.0.0'}).getAttribute('href')).toBe('/resources/currencies');
+        expect(newest.getByText('Release', {selector: '.MuiChip-label'})).toBeTruthy();
+        expect(newest.getByText('Notes of v2.0.0.')).toBeTruthy();
+        expect(newest.getByText('Also recently: v1.9.0 (Dec 10)')).toBeTruthy();
+    });
+
+    it('shows release notes as text, never as markup', () => {
+        const {container} = render(<News posts={[]} releases={[
+            release('v1', '2026-12-19T01:00:00.000Z', '<img src=x onerror=alert(1)>'),
+        ]}/>);
+
+        expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy();
+        expect(container.querySelector('main img')).toBeNull();
+    });
+
+    it('marks the filter in use, links the feed, and says when releases are unavailable', () => {
+        render(<News posts={[post({id: 'a'})]} show="releases"/>);
+
+        const nav = within(screen.getByRole('navigation', {name: 'Filter news'}));
+        expect(nav.getByRole('link', {name: 'Releases'}).getAttribute('aria-current')).toBe('page');
+        expect(nav.getByRole('link', {name: 'All'}).getAttribute('aria-current')).toBeNull();
+        expect(screen.getByRole('link', {name: 'RSS feed'}).getAttribute('href')).toBe('/feed.xml');
+        expect(screen.getByText('Release news is not available just now. Please check back soon.')).toBeTruthy();
+        expect(screen.queryByText('Post a')).toBeNull();
     });
 });

@@ -232,6 +232,17 @@ Each entry in the `posts` array supports these fields:
 }
 ```
 
+## Release News and the Feed
+
+`/news` and the RSS feed at `/feed.xml` add stable plugin releases to the announcements. They need no configuration beyond the [API URL](#next_public_api_url) and [`NEXT_PUBLIC_BASE_URL`](#next_public_base_url), which the feed's links are built from.
+
+The releases come from `dpc-api`'s mirror of GitHub and are cached in the website's process:
+
+- one request lists every plugin's latest release, at most every 30 minutes;
+- the release list of each of the ten most recently released plugins is read for the notes, one request at a time, and again only when that plugin releases or a day has passed.
+
+Requests are made behind the page where there is something to show already; only a freshly started process makes a visitor wait, for a few seconds at most. If the API cannot be reached the last good releases stay, and a process that has never reached it shows the announcements alone. Pre-releases and the rolling `dev` build are never listed. The feed goes back only as far as every release is known, to the oldest of those ten plugins' latest releases.
+
 ## next.config.js
 
 Additional Next.js configuration is found in `next.config.js` in the project root. The options actually set there are documented below; refer to the [Next.js documentation](https://nextjs.org/docs/api-reference/next.config.js/introduction) for everything else.

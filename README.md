@@ -59,7 +59,7 @@ Every image below is a real capture of the live site (click one for full size). 
   <td width="33%" valign="top"><a href="docs/images/releases.jpg"><img src="docs/images/releases.jpg" alt="The How releases work page: an introduction, the Stable and Dev channels, and cards for the API-compatibility check and Boot gate" width="260"></a><br><sub>How releases work: the two channels and the gates a stable release must pass.</sub></td>
 </tr>
 <tr>
-  <td width="33%" valign="top"><a href="docs/images/news.jpg"><img src="docs/images/news.jpg" alt="The News page: two announcement cards, Community Data API and Factions Leaderboard, and New About, Road Map, and Commissions Pages" width="260"></a><br><sub>News, newest first.</sub></td>
+  <td width="33%" valign="top"><a href="docs/images/news.jpg"><img src="docs/images/news.jpg" alt="The News page: two announcement cards, Community Data API and Factions Leaderboard, and New About, Road Map, and Commissions Pages" width="260"></a><br><sub>News: announcements and plugin releases, newest first.</sub></td>
   <td width="33%" valign="top"><a href="docs/images/roadmap.jpg"><img src="docs/images/roadmap.jpg" alt="The Roadmap page: an In Progress section with Badges and Roles on Profiles, then Planned items such as Plugin Reviews, Verified Reviews and Plugin Discussion" width="260"></a><br><sub>The Roadmap: planned, in-progress and completed work (in the Community menu).</sub></td>
   <td width="33%" valign="top"><a href="docs/images/about.jpg"><img src="docs/images/about.jpg" alt="The About Us page introducing Dan's Plugins Community, with GitHub, Discord and Patreon buttons" width="260"></a><br><sub>About the community, with GitHub, Discord and Patreon links.</sub></td>
 </tr>

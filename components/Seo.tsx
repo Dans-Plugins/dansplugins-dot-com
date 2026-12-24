@@ -3,6 +3,7 @@ import {useRouter} from 'next/router';
 import React from 'react';
 import {absoluteUrl, canonicalPath, siteBaseUrl, socialImageUrl} from '../utils/seo';
 import {type JsonLd, serializeJsonLd} from '../utils/structuredData';
+import {FEED_PATH, FEED_TITLE} from '../utils/newsFeed';
 
 // Shared per-page document metadata: title, description, canonical URL, and
 // Open Graph / Twitter card tags so browser tabs, search engines, and shared
@@ -76,6 +77,7 @@ const Seo: React.FC<SeoProps> = ({title, description, path, image, imageAlt, jso
             <meta name="description" content={desc}/>
             {noindex ? <meta name="robots" content="noindex"/> : null}
             {url ? <link rel="canonical" href={url}/> : null}
+            <link rel="alternate" type="application/rss+xml" title={FEED_TITLE} href={absoluteUrl(BASE_URL, FEED_PATH)}/>
             <meta property="og:title" content={fullTitle}/>
             <meta property="og:description" content={desc}/>
             <meta property="og:type" content="website"/>
