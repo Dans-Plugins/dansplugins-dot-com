@@ -109,7 +109,7 @@ No special software is required to use the website. Simply visit [https://danspl
 4. To follow the news in a feed reader, subscribe to **RSS feed** (`/feed.xml`).
 
 <p>
-  <a href="docs/images/news.jpg"><img src="docs/images/news.jpg" alt="The News page: two announcement cards, Community Data API and Factions Leaderboard, and New About, Road Map, and Commissions Pages" width="560"></a>
+  <a href="docs/images/news.jpg"><img src="docs/images/news.jpg" alt="The News page: buttons for all news, announcements or releases, an RSS feed link, and release cards for Medieval Factions, Currencies and Wild Pets" width="560"></a>
 </p>
 
 *News, newest first.*

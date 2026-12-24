@@ -256,7 +256,7 @@
       "name": "news",
       "url": "{base}/news",
       "caption": "News, newest first.",
-      "alt": "The News page: two announcement cards, Community Data API and Factions Leaderboard, and New About, Road Map, and Commissions Pages"
+      "alt": "The News page: buttons for all news, announcements or releases, an RSS feed link, and release cards for Medieval Factions, Currencies and Wild Pets"
     },
     {
       "name": "leaderboard",
