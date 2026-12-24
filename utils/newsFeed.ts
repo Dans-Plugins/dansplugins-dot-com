@@ -68,7 +68,9 @@ const renderItem = ({guid, title, link, date, description}: Item): string =>
 
 /** An RSS 2.0 feed of the newest announcements and releases. */
 export const renderFeed = (baseUrl: string, posts: readonly NewsPost[], releases: readonly Release[]): string => {
-    const items = [...posts.map(postItem(baseUrl)), ...releases.map(releaseItem(baseUrl))]
+    // Releases are many and announcements few: a release never pushes one out.
+    const newest = releases.slice(0, Math.max(0, FEED_ITEMS - posts.length));
+    const items = [...posts.map(postItem(baseUrl)), ...newest.map(releaseItem(baseUrl))]
         .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
         .slice(0, FEED_ITEMS);
     return '<?xml version="1.0" encoding="UTF-8"?>\n' +

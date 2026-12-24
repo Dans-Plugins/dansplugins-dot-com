@@ -8,7 +8,7 @@ vi.mock('../utils/newsStorage', () => ({
 }));
 
 vi.mock('../services/releaseNewsService', () => ({
-    getReleaseNews: vi.fn(async () => ({releases: [], complete: []}))
+    getReleaseNews: vi.fn(async () => [])
 }));
 
 import {getNewsPosts} from '../utils/newsStorage';

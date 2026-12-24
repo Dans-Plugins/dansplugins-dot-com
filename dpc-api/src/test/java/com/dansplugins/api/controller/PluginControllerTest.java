@@ -485,4 +485,72 @@ class PluginControllerTest {
         mockMvc.perform(get("/api/v1/plugins/medieval-cookery/downloads"))
                 .andExpect(jsonPath("$.latest").value(1));
     }
+
+    @Test
+    void recentVersionsListStableReleasesOfEveryPluginNewestFirst() throws Exception {
+        givenRelease("wild-pets", "v1.0.0", "2026-01-01T00:00:00Z", false);
+        givenRelease("medieval-cookery", "v2.0.0", "2026-01-03T00:00:00Z", false);
+        givenRelease("wild-pets", "v1.1.0", "2026-01-02T00:00:00Z", false);
+        givenRelease("wild-pets", "dev", "2026-01-04T00:00:00Z", true);
+
+        mockMvc.perform(get("/api/v1/plugins/versions/recent"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=300, public"))
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].slug").value("medieval-cookery"))
+                .andExpect(jsonPath("$[0].title").value("Medieval Cookery"))
+                .andExpect(jsonPath("$[0].notes").value(nullValue()))
+                .andExpect(jsonPath("$[0].notesCut").value(false))
+                .andExpect(jsonPath("$[1].tag").value("v1.1.0"))
+                .andExpect(jsonPath("$[2].tag").value("v1.0.0"));
+    }
+
+    @Test
+    void recentVersionsPageBackWithoutLosingReleasesOfTheSameInstant() throws Exception {
+        givenRelease("wild-pets", "v1.0.0", "2026-01-01T00:00:00Z", false);
+        givenRelease("wild-pets", "v1.1.0", "2026-01-02T00:00:00Z", false);
+        givenRelease("medieval-cookery", "v2.0.0", "2026-01-02T00:00:00Z", false);
+        givenRelease("medieval-cookery", "v3.0.0", "2026-01-03T00:00:00Z", false);
+
+        mockMvc.perform(get("/api/v1/plugins/versions/recent?limit=2"))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].tag").value("v3.0.0"));
+        mockMvc.perform(get("/api/v1/plugins/versions/recent?until=2026-01-02T00:00:00Z"))
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[2].tag").value("v1.0.0"));
+    }
+
+    @Test
+    void recentVersionsShortenLongNotesAtALineEnd() throws Exception {
+        givenRelease("wild-pets", "v1.0.0", "2026-01-01T00:00:00Z", false);
+        PluginVersion version = pluginVersionRepository.findAll().get(0);
+        String line = "- " + "a".repeat(97) + "\n";
+        version.setChangelog(line.repeat(30));
+        pluginVersionRepository.save(version);
+
+        mockMvc.perform(get("/api/v1/plugins/versions/recent"))
+                .andExpect(jsonPath("$[0].notesCut").value(true))
+                .andExpect(jsonPath("$[0].notes").value(line.repeat(20).stripTrailing()));
+
+        // One line too long to end at, with an emoji across the limit.
+        version.setChangelog("a".repeat(1999) + "\uD83C\uDF89" + "b".repeat(100));
+        pluginVersionRepository.save(version);
+        mockMvc.perform(get("/api/v1/plugins/versions/recent"))
+                .andExpect(jsonPath("$[0].notes").value("a".repeat(1999)));
+    }
+
+    @Test
+    void recentVersionsAreAnEmptyListWhenNothingIsMirrored() throws Exception {
+        mockMvc.perform(get("/api/v1/plugins/versions/recent"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void recentVersionsRefuseBadParameters() throws Exception {
+        for (String query : List.of("limit=0", "limit=101", "limit=x", "until=yesterday")) {
+            mockMvc.perform(get("/api/v1/plugins/versions/recent?" + query))
+                    .andExpect(status().isBadRequest());
+        }
+    }
 }

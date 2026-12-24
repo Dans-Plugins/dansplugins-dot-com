@@ -1,15 +1,7 @@
-// Turns the releases dpc-api mirrors into news: which plugins to read, what
-// counts as a stable release, a short plain-text summary of its notes, and how
-// releases sit among the hand-written announcements. Pure: the requests are in
-// services/releaseNewsService.ts.
+// Turns the releases dpc-api mirrors into news: a short plain-text summary of
+// each release's notes, and how releases sit among the hand-written
+// announcements. Pure: the request is in services/releaseNewsService.ts.
 import type {NewsPost} from './newsStorage';
-
-/** One plugin's newest stable release, as `/api/v1/plugins/versions/latest` lists it. */
-export interface LatestRelease {
-    slug: string;
-    tag: string;
-    publishedAt: string;
-}
 
 /** One stable release of a plugin, with its notes already summarised. */
 export interface ReleaseSummary {
@@ -42,51 +34,25 @@ export const RELEASE_CARDS_IN_RELEASES = 10;
 /** Earlier releases named on a card: at most this many, this close to the newest. */
 export const EARLIER_PER_CARD = 3;
 export const EARLIER_WINDOW_DAYS = 30;
-/** How many releases of one plugin are kept. */
-export const RELEASES_KEPT_PER_PLUGIN = 6;
 export const SUMMARY_LENGTH = 220;
 
-/** The rolling development build's tag (the dev channel), never news. */
-const DEV_TAG = 'dev';
-
-const record = (value: unknown): Record<string, unknown> | null =>
-    typeof value === 'object' && value !== null ? value as Record<string, unknown> : null;
-
-// A release counts only when the API says it is not a pre-release: a row
-// without the flag is left out rather than announced on a guess.
-const stableRelease = (row: unknown): {tag: string; publishedAt: string; row: Record<string, unknown>} | null => {
-    const r = record(row);
-    if (!r || r.prerelease !== false || typeof r.tag !== 'string' || typeof r.publishedAt !== 'string') {
-        return null;
-    }
-    if (r.tag === '' || r.tag.toLowerCase() === DEV_TAG || Number.isNaN(Date.parse(r.publishedAt))) {
-        return null;
-    }
-    return {tag: r.tag, publishedAt: new Date(r.publishedAt).toISOString(), row: r};
-};
+const asText = (value: unknown): string => typeof value === 'string' ? value : '';
 
 const newestFirst = <T extends {publishedAt: string}>(releases: T[]): T[] =>
     releases.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
-export const parseLatest = (rows: unknown): LatestRelease[] =>
-    !Array.isArray(rows) ? [] : newestFirst(rows.flatMap((row) => {
-        const release = stableRelease(row);
-        return release && typeof release.row.slug === 'string'
-            ? [{slug: release.row.slug, tag: release.tag, publishedAt: release.publishedAt}]
-            : [];
+/**
+ * The rows of `/api/v1/plugins/versions/recent`, newest first. The API leaves
+ * out pre-releases; a row this cannot name or date is left out here.
+ */
+export const parseReleases = (rows: unknown): Release[] =>
+    !Array.isArray(rows) ? [] : newestFirst(rows.flatMap((row): Release[] => {
+        const [slug, plugin, tag, published] = [row?.slug, row?.title, row?.tag, row?.publishedAt].map(asText);
+        if (!slug || !plugin || !tag || Number.isNaN(Date.parse(published))) {
+            return [];
+        }
+        return [{slug, plugin, tag, publishedAt: new Date(published).toISOString(), summary: summarizeNotes(asText(row.notes))}];
     }));
-
-export const parseHistory = (rows: unknown): ReleaseSummary[] =>
-    !Array.isArray(rows) ? [] : newestFirst(rows.flatMap((row) => {
-        const release = stableRelease(row);
-        return release
-            ? [{
-                tag: release.tag,
-                publishedAt: release.publishedAt,
-                summary: summarizeNotes(typeof release.row.changelog === 'string' ? release.row.changelog : '')
-            }]
-            : [];
-    })).slice(0, RELEASES_KEPT_PER_PLUGIN);
 
 // Sections of release notes that are about the release process, not the change.
 const PROCESS_HEADING = /^(version|verification|full changelog|install|checksums?)\b/i;
@@ -170,32 +136,6 @@ export const summarizeNotes = (notes: string, length: number = SUMMARY_LENGTH): 
     endParagraph();
 
     return clip(paragraphs[0] ?? items.slice(0, 3).join('; '), length);
-};
-
-/**
- * Every release known for the plugins that were read. A plugin whose history
- * has not been read, or predates its newest release, still gets that release,
- * without a summary. One entry per plugin and tag, newest first.
- */
-export const collectReleases = (
-    latest: readonly LatestRelease[],
-    titles: ReadonlyMap<string, string>,
-    histories: ReadonlyMap<string, readonly ReleaseSummary[]>
-): Release[] => {
-    const releases = new Map<string, Release>();
-    for (const {slug, tag, publishedAt} of latest) {
-        const plugin = titles.get(slug);
-        if (plugin === undefined) {
-            continue;
-        }
-        for (const release of [...(histories.get(slug) ?? []), {tag, publishedAt, summary: ''}]) {
-            const key = `${slug}/${release.tag}`;
-            if (!releases.has(key)) {
-                releases.set(key, {...release, slug, plugin});
-            }
-        }
-    }
-    return newestFirst(Array.from(releases.values()));
 };
 
 /** One group per plugin, the plugin released most recently first. */

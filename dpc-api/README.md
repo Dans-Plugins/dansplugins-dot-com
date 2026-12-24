@@ -268,6 +268,7 @@ GitHub, and the rows are metadata about files that live there.
 |---|---|---|---|
 | `GET` | `/api/v1/plugins/{slug}/versions` | Public | One plugin's mirrored releases, newest first |
 | `GET` | `/api/v1/plugins/versions/latest` | Public | Every plugin's latest release, one row per plugin that has one |
+| `GET` | `/api/v1/plugins/versions/recent` | Public | The newest stable releases across every plugin, newest first |
 | `GET` | `/api/v1/plugins/{slug}/downloads` | Public | The plugin's downloads through dansplugins.com: total, and of its latest release |
 | `GET` | `/api/v1/plugins/{slug}/versions/{tag}/assets/{name}/download` | Public | Counts a download through dansplugins.com and `302`s to the file on GitHub |
 
@@ -349,6 +350,40 @@ releases (a page of one, then the page its `Link: rel="last"` header names —
 two requests, made only until the value is known, since a first release does
 not move). A plugin whose date could not be learned in one pass is asked about
 again the next.
+
+##### The newest releases of all plugins
+
+`/api/v1/plugins/versions/recent` lists stable releases across the catalogue,
+newest first, for a page or feed of release news.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `limit` | `40` | Rows to return, `1` to `100` |
+| `until` | none | Only releases published at or before this ISO 8601 instant |
+
+```bash
+curl 'http://localhost:45345/api/v1/plugins/versions/recent?limit=1'
+```
+
+```json
+[
+  {
+    "slug": "medieval-factions",
+    "title": "Medieval Factions",
+    "tag": "v5.3.0",
+    "publishedAt": "2026-01-02T03:04:05Z",
+    "htmlUrl": "https://github.com/Dans-Plugins/Medieval-Factions/releases/tag/v5.3.0",
+    "notes": "## Added\n- Something new",
+    "notesCut": false
+  }
+]
+```
+
+Pre-releases are never listed. `notes` holds at most the first 2,000 characters
+of the release notes, and `notesCut` says whether there is more at `htmlUrl`.
+To page back, pass the last row's `publishedAt` as `until` and drop the rows
+already seen: releases can share an instant, so the bound includes it. A value
+out of range is a `400`.
 
 ##### Every plugin's latest release
 

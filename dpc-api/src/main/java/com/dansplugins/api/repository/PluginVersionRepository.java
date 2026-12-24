@@ -2,10 +2,12 @@ package com.dansplugins.api.repository;
 
 import com.dansplugins.api.entity.Plugin;
 import com.dansplugins.api.entity.PluginVersion;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +34,19 @@ public interface PluginVersionRepository extends JpaRepository<PluginVersion, UU
     @EntityGraph(attributePaths = "assets")
     @Query("select v from PluginVersion v join fetch v.plugin order by v.publishedAt desc")
     List<PluginVersion> findAllWithPluginOrderByPublishedAtDesc();
+
+    /**
+     * The newest stable releases across the catalogue, published at or before
+     * {@code until}. No assets here, on purpose: joining a collection to a
+     * limited query makes Hibernate read every row and apply the limit in
+     * memory. The id settles the order of releases published at one instant.
+     */
+    @Query("""
+            select v from PluginVersion v join fetch v.plugin
+            where v.prerelease = false and v.publishedAt <= :until
+            order by v.publishedAt desc, v.id desc
+            """)
+    List<PluginVersion> findStableUntil(Instant until, Limit limit);
 
     /** The upsert key the sync matches on: a tag is unique within a repository. */
     @EntityGraph(attributePaths = "assets")

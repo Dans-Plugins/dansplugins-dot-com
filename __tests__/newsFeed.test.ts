@@ -61,6 +61,15 @@ describe('renderFeed', () => {
         expect(listed[1].pubDate).toBeUndefined();
     });
 
+    it('never lets releases push an announcement out', () => {
+        const many = Array.from({length: FEED_ITEMS}, (_, i) => ({...release, tag: `v${i}`}));
+        const titles = items(renderFeed('https://example.org', [post], many))
+            .map((item) => item.title);
+
+        expect(titles).toHaveLength(FEED_ITEMS);
+        expect(titles[titles.length - 1]).toBe(post.title);
+    });
+
     it('is bounded, and valid with nothing to list', () => {
         const many = Array.from({length: FEED_ITEMS + 5}, (_, i) => ({...release, tag: `v${i}`}));
 
