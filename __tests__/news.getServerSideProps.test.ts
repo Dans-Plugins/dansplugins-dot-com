@@ -7,6 +7,10 @@ vi.mock('../utils/newsStorage', () => ({
     getNewsPosts: vi.fn()
 }));
 
+vi.mock('../services/releaseNewsService', () => ({
+    getReleaseNews: vi.fn(async () => ({releases: [], complete: []}))
+}));
+
 import {getNewsPosts} from '../utils/newsStorage';
 import {getServerSideProps} from '../pages/news';
 
@@ -37,7 +41,7 @@ describe('news page getServerSideProps', () => {
 
         const result = await getServerSideProps() as NewsPropsShape;
 
-        expect(result).toEqual({props: {posts}});
+        expect(result).toEqual({props: {posts, releases: [], show: 'all'}});
     });
 
     // Ordering is getNewsPosts' job (newest first); the page must not re-sort or
@@ -65,5 +69,16 @@ describe('news page getServerSideProps', () => {
         await getServerSideProps();
 
         expect(vi.mocked(getNewsPosts)).toHaveBeenCalledTimes(2);
+    });
+
+    it('takes the filter from ?show=, and anything else means everything', async () => {
+        vi.mocked(getNewsPosts).mockReturnValue([]);
+
+        const show = async (value: string) =>
+            (await getServerSideProps({query: {show: value}}) as {props: {show: string}}).props.show;
+
+        expect(await show('releases')).toBe('releases');
+        expect(await show('announcements')).toBe('announcements');
+        expect(await show('<script>')).toBe('all');
     });
 });

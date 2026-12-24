@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - A content security policy, in report-only form: it lists what a page may load and blocks nothing yet. No reports are sent.
+- The News page shows stable plugin releases among the announcements, one card per plugin with a summary from the release's own notes, and can be filtered to either. The same news is offered as an RSS feed at `/feed.xml`.
 
 ## [0.21.0] – 2026-12-23
 

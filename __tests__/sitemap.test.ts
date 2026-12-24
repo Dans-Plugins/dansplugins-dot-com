@@ -17,7 +17,7 @@ const BASE_URL = 'https://dansplugins.com';
 // The routes under pages/ that a crawler could ask for, ignoring everything that
 // is not an addressable page: API handlers, Next.js special files (_app,
 // _document), the error pages, dynamic templates (no single URL to list), and the
-// two crawler documents themselves. Used only by the drift guard below, so the
+// crawler documents and the feed themselves. Used only by the drift guard below, so the
 // path list cannot silently fall behind the pages/ directory.
 const crawlableRoutes = (dir = 'pages', prefix = ''): string[] =>
     readdirSync(join(process.cwd(), dir), {withFileTypes: true}).flatMap((entry) => {
@@ -35,7 +35,8 @@ const crawlableRoutes = (dir = 'pages', prefix = ''): string[] =>
             name === '500' ||
             name.includes('[') ||
             name === 'robots.txt' ||
-            name === 'sitemap.xml'
+            name === 'sitemap.xml' ||
+            name === 'feed.xml'
         ) {
             return [];
         }

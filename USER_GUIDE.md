@@ -104,7 +104,9 @@ No special software is required to use the website. Simply visit [https://danspl
 ### Reading the Latest News
 
 1. Click **News** in the top navigation bar (or visit `/news`).
-2. Browse the posts, shown newest first.
+2. Browse the announcements and plugin releases, newest first. A release card names the plugin's newest stable release, sums it up in the words of its release notes, and links to the plugin's page. Development builds and pre-releases are not listed.
+3. Use **All**, **Announcements** or **Releases** above the list to narrow it. **All** shows every announcement and the six most recently released plugins; **Releases** shows ten.
+4. To follow the news in a feed reader, subscribe to **RSS feed** (`/feed.xml`).
 
 <p>
   <a href="docs/images/news.jpg"><img src="docs/images/news.jpg" alt="The News page: two announcement cards, Community Data API and Factions Leaderboard, and New About, Road Map, and Commissions Pages" width="560"></a>
