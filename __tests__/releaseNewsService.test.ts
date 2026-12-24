@@ -1,39 +1,18 @@
-// What the release news asks dpc-api, and how often: one list, then the release
-// lists of the most recently released plugins one at a time, cached; and what
+// What the release news asks dpc-api, and how often: one list, cached; and what
 // survives the API going away.
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {createReleaseNews, HISTORY_TTL_MS, LATEST_TTL_MS} from '../services/releaseNewsService';
-import {RELEASE_CARDS_IN_RELEASES} from '../utils/releaseNews';
-
-const LATEST = '/api/v1/plugins/versions/latest';
-const day = (n: number) => `2026-12-${String(n).padStart(2, '0')}T00:00:00Z`;
-
-// Fourteen plugins, p14 released most recently.
-const slugs = Array.from({length: 14}, (_, i) => `p${14 - i}`);
-const titles = new Map(slugs.map((slug) => [slug, slug.toUpperCase()]));
+import {createReleaseNews, RECENT_PATH, RETRY_MS, TTL_MS} from '../services/releaseNewsService';
 
 const upstream = () => {
-    const state = {down: false, tag: 'v1', asked: [] as string[], running: 0, most: 0};
-    const getJson = async (path: string): Promise<unknown> => {
+    const state = {down: false, tag: 'v1', asked: [] as string[]};
+    const getNews = createReleaseNews(async (path) => {
         state.asked.push(path);
-        state.most = Math.max(state.most, ++state.running);
-        await Promise.resolve();
-        state.running--;
-        if (state.down) {
-            return undefined;
-        }
-        if (path === LATEST) {
-            return slugs.map((slug) => ({
-                slug, tag: slug === 'p14' ? state.tag : 'v1', prerelease: false, publishedAt: day(Number(slug.slice(1)))
-            }));
-        }
-        const slug = path.split('/')[4];
-        return [{
-            tag: slug === 'p14' ? state.tag : 'v1', prerelease: false,
-            publishedAt: day(Number(slug.slice(1))), changelog: `Notes of ${slug}.`
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return state.down ? undefined : [{
+            slug: 'p', title: 'P', tag: state.tag, publishedAt: '2026-12-01T00:00:00Z', notes: 'Notes.', notesCut: false
         }];
-    };
-    return {state, getNews: createReleaseNews({getJson, getTitles: async () => titles, requestGapMs: 0})};
+    });
+    return {state, getNews};
 };
 
 describe('release news', () => {
@@ -49,57 +28,47 @@ describe('release news', () => {
         return work;
     };
 
-    it('asks for the list and then only the newest plugins, one at a time, once', async () => {
+    it('asks once, for as many releases as the feed lists', async () => {
         const {state, getNews} = upstream();
 
-        const {releases} = await settle(getNews());
+        const releases = await settle(getNews());
         await settle(getNews());
 
-        expect(state.asked).toHaveLength(1 + RELEASE_CARDS_IN_RELEASES);
-        expect(state.asked[0]).toBe(LATEST);
-        expect(state.most).toBe(1);
-        expect(releases.map((r) => r.slug)).toEqual(slugs.slice(0, RELEASE_CARDS_IN_RELEASES));
-        expect(releases[0]).toMatchObject({plugin: 'P14', summary: 'Notes of p14.'});
+        expect(RECENT_PATH).toBe('/api/v1/plugins/versions/recent?limit=40');
+        expect(state.asked).toEqual([RECENT_PATH]);
+        expect(releases).toEqual([
+            {slug: 'p', plugin: 'P', tag: 'v1', publishedAt: '2026-12-01T00:00:00.000Z', summary: 'Notes.'}
+        ]);
     });
 
-    it('re-reads only the list, and the plugin that released', async () => {
+    it('serves the old list while a new one is fetched', async () => {
         const {state, getNews} = upstream();
         await settle(getNews());
-        state.asked.length = 0;
         state.tag = 'v2';
-        vi.advanceTimersByTime(LATEST_TTL_MS);
+        vi.advanceTimersByTime(TTL_MS);
 
-        await settle(getNews());
-        const {releases} = await settle(getNews());
-
-        expect(state.asked).toEqual([LATEST, '/api/v1/plugins/p14/versions']);
-        expect(releases[0].tag).toBe('v2');
+        expect((await settle(getNews()))[0].tag).toBe('v1');
+        expect((await settle(getNews()))[0].tag).toBe('v2');
     });
 
     it('keeps the last good releases while the API is down', async () => {
         const {state, getNews} = upstream();
         const good = await settle(getNews());
         state.down = true;
-        vi.advanceTimersByTime(HISTORY_TTL_MS);
-
+        vi.advanceTimersByTime(TTL_MS);
         await settle(getNews());
 
         expect(await settle(getNews())).toEqual(good);
     });
 
-    it('answers with nothing, not an error, when the API has never answered', async () => {
+    it('answers with nothing when the API has never answered, and soon asks again', async () => {
         const {state, getNews} = upstream();
         state.down = true;
+        expect(await settle(getNews())).toEqual([]);
 
-        expect(await settle(getNews())).toEqual({releases: [], complete: []});
-    });
-
-    it('lists for the feed only as far back as every plugin was read', async () => {
-        const {getNews} = upstream();
-
-        const {complete} = await settle(getNews());
-
-        expect(complete.every((r) => r.publishedAt >= '2026-12-05')).toBe(true);
-        expect(complete).toHaveLength(RELEASE_CARDS_IN_RELEASES);
+        state.down = false;
+        vi.advanceTimersByTime(RETRY_MS);
+        await settle(getNews());
+        expect(await settle(getNews())).toHaveLength(1);
     });
 });

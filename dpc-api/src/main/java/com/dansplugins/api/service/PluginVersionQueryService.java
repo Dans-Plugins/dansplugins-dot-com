@@ -2,13 +2,16 @@ package com.dansplugins.api.service;
 
 import com.dansplugins.api.dto.PluginDownloadsResponse;
 import com.dansplugins.api.dto.PluginLatestVersionResponse;
+import com.dansplugins.api.dto.PluginRecentVersionResponse;
 import com.dansplugins.api.entity.Plugin;
 import com.dansplugins.api.entity.PluginVersion;
 import com.dansplugins.api.repository.PluginVersionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -87,6 +90,21 @@ public class PluginVersionQueryService {
                 latest.map(PluginVersion::getTag).orElse(null),
                 latest.map(version -> PluginDownloadService.sum(siteCounts.get(version.getTag()))).orElse(0L)
         );
+    }
+
+    /**
+     * The newest stable releases of the whole catalogue. Pre-releases, the
+     * rolling {@code dev} build among them, are never news.
+     *
+     * @param until the newest publication time to include, or null for no bound
+     */
+    @Transactional(readOnly = true)
+    public List<PluginRecentVersionResponse> recent(int limit, Instant until) {
+        // A release GitHub dates in the future is still listed when no bound was asked for.
+        Instant bound = until == null ? Instant.parse("9999-01-01T00:00:00Z") : until;
+        return pluginVersionRepository.findStableUntil(bound, Limit.of(limit)).stream()
+                .map(PluginRecentVersionResponse::from)
+                .toList();
     }
 
     /** The release to call latest among one plugin's releases, newest first: see {@link #latestPerPlugin()}. */

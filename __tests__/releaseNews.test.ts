@@ -1,13 +1,11 @@
-// The rules that turn mirrored releases into news: stable releases only, a
+// The rules that turn mirrored releases into news: a
 // summary in the author's own words as plain text, one card per plugin, and
 // announcements that are never cut.
 import {describe, expect, it} from 'vitest';
 import {
-    collectReleases,
     groupByPlugin,
     mergeNews,
-    parseHistory,
-    parseLatest,
+    parseReleases,
     Release,
     RELEASE_CARDS_IN_ALL,
     RELEASE_CARDS_IN_RELEASES,
@@ -15,34 +13,28 @@ import {
 } from '../utils/releaseNews';
 import type {NewsPost} from '../utils/newsStorage';
 
-const row = (tag: string, publishedAt: string, extra: object = {}) => ({tag, publishedAt, prerelease: false, ...extra});
-
 const release = (slug: string, tag: string, day: string): Release =>
     ({slug, plugin: slug, tag, publishedAt: `${day}T01:00:00.000Z`, summary: ''});
 
 const post = (id: string, date: string): NewsPost =>
     ({id, date, title: id, body: id, source: 'direct', sourceUrl: null, author: null});
 
-describe('stable releases only', () => {
-    it('leaves out pre-releases, the dev build and rows it cannot read', () => {
-        const rows = [
-            row('dev', '2026-12-23T00:00:00Z', {prerelease: true}),
-            row('dev', '2026-12-23T00:00:00Z'),
-            row('v2.0.0-rc1', '2026-12-22T00:00:00Z', {prerelease: true}),
-            {tag: 'v9', publishedAt: '2026-12-22T00:00:00Z'},
-            row('v1.0.0', '2026-12-01T00:00:00Z'),
-            row('v1.1.0', '2026-12-10T00:00:00Z'),
-            row('v0', 'not a date'),
-            null,
-        ];
+describe('parseReleases', () => {
+    const row = {slug: 'a', title: 'Alpha', tag: 'v1', publishedAt: '2026-12-01T00:00:00Z', notes: '**One.**', notesCut: false};
 
-        expect(parseHistory(rows).map((r) => r.tag)).toEqual(['v1.1.0', 'v1.0.0']);
-        expect(parseLatest(rows.map((r) => r && {...r, slug: 'p'})).map((r) => r.tag)).toEqual(['v1.1.0', 'v1.0.0']);
+    it('puts the newest first, with its notes summarised', () => {
+        const rows = [row, {...row, tag: 'v2', publishedAt: '2026-12-10T00:00:00Z', notes: null}];
+
+        expect(parseReleases(rows)).toEqual([
+            {slug: 'a', plugin: 'Alpha', tag: 'v2', publishedAt: '2026-12-10T00:00:00.000Z', summary: ''},
+            {slug: 'a', plugin: 'Alpha', tag: 'v1', publishedAt: '2026-12-01T00:00:00.000Z', summary: 'One.'}
+        ]);
     });
 
-    it('reads nothing from an answer that is not a list', () => {
-        expect(parseLatest({error: 'x'})).toEqual([]);
-        expect(parseHistory(undefined)).toEqual([]);
+    it('leaves out rows it cannot name or date, and reads nothing from an answer that is not a list', () => {
+        expect(parseReleases([null, {}, {...row, title: null}, {...row, publishedAt: 'not a date'}])).toEqual([]);
+        expect(parseReleases({error: 'x'})).toEqual([]);
+        expect(parseReleases(undefined)).toEqual([]);
     });
 });
 
@@ -81,25 +73,7 @@ describe('summarizeNotes', () => {
     });
 });
 
-describe('collecting and merging', () => {
-    const latest = [{slug: 'a', tag: 'v2', publishedAt: '2026-12-19T01:00:00.000Z'}];
-    const titles = new Map([['a', 'Alpha']]);
-
-    it('lists each release once, and the newest even when its list is old or unread', () => {
-        const stale = new Map([['a', [{tag: 'v1', publishedAt: '2026-12-01T01:00:00.000Z', summary: 'One.'}]]]);
-
-        expect(collectReleases(latest, titles, stale).map((r) => r.tag)).toEqual(['v2', 'v1']);
-        expect(collectReleases(latest, titles, new Map()).map((r) => [r.plugin, r.tag, r.summary]))
-            .toEqual([['Alpha', 'v2', '']]);
-        const both = new Map([['a', [{tag: 'v2', publishedAt: latest[0].publishedAt, summary: 'Two.'}]]]);
-        expect(collectReleases(latest, titles, both)).toHaveLength(1);
-        expect(collectReleases(latest, titles, both)[0].summary).toBe('Two.');
-    });
-
-    it('leaves out a plugin that is not in the catalogue', () => {
-        expect(collectReleases(latest, new Map(), new Map())).toEqual([]);
-    });
-
+describe('merging', () => {
     it('groups a plugin\'s close releases under its newest', () => {
         const groups = groupByPlugin([
             release('a', 'v1', '2026-10-01'),

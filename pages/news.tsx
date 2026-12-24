@@ -37,7 +37,7 @@ interface NewsProps {
 }
 
 export const getServerSideProps = async (context?: Pick<GetServerSidePropsContext, 'query'>) => {
-    const {releases} = await getReleaseNews();
+    const releases = await getReleaseNews();
     return {props: {posts: getNewsPosts(), releases, show: newsFilter(context?.query?.show)}};
 };
 
